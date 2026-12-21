@@ -5,43 +5,13 @@ import (
 	"projectforge.dev/projectforge/app/lib/metamodel/enum"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
 	"projectforge.dev/projectforge/app/project/export/golang"
-	"projectforge.dev/projectforge/app/util"
 )
-
-func tsEventConstructor(evt *model.Event, enums enum.Enums, ret *golang.Block) {
-	s := &util.StringSlice{}
-	cols := evt.Columns.NotDerived()
-	for _, col := range cols {
-		optional := util.Choose(col.Nullable || col.HasTag("optional-json"), " | undefined", "")
-		s.Pushf("%s: %s%s", col.Camel(), tsType(col.Type, enums), optional)
-	}
-	args := s.JoinCommas()
-	if len(args) < 106 {
-		ret.WF("  constructor(%s) {", args)
-	} else {
-		ret.WF("  constructor(")
-		for idx, col := range s.Slice {
-			comma := util.Choose(idx+1 < len(s.Slice), ",", "")
-			ret.WF("    %s%s", col, comma)
-		}
-		ret.W("  ) {")
-	}
-	for _, col := range cols {
-		ret.WF("    this.%s = %s;", col.Camel(), col.Camel())
-	}
-	ret.W("  }")
-}
 
 func tsEvent(evt *model.Event, enums enum.Enums) (*golang.Block, error) {
 	ret := golang.NewBlock("ts-event-"+evt.Name, "ts")
 	ret.WF("export class %s {", evt.Proper())
 	cols := evt.Columns.NotDerived()
-	for _, col := range cols {
-		optional := util.Choose(col.Nullable || col.HasTag("optional-json"), " | undefined", "")
-		ret.WF("  %s: %s%s;%s", col.Camel(), tsType(col.Type, enums), optional, col.CommentString())
-	}
-	ret.WB()
-	tsEventConstructor(evt, enums, ret)
+	tsFieldsAndConstructor(cols, enums, ret)
 	err := tsFromObject(cols, evt, enums, ret)
 	if err != nil {
 		return nil, err

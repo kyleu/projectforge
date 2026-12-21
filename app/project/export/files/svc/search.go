@@ -8,6 +8,7 @@ import (
 
 	"projectforge.dev/projectforge/app/lib/metamodel/enum"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
+	"projectforge.dev/projectforge/app/project/export/files/helper"
 	"projectforge.dev/projectforge/app/project/export/golang"
 	"projectforge.dev/projectforge/app/util"
 )
@@ -76,6 +77,7 @@ func serviceSearch(m *model.Model, grp *model.Column, dbRef string, enums enum.E
 	ret.W("\t}")
 	ret.WE(1, "nil")
 
+	helper.ModelSection(ret, m, "searchWhere", 1)
 	ret.WF("\tq := database.SQLSelect(columnsString, %s, wc, params.OrderByString(), params.Limit, params.Offset, s.db.Type)", tableClause)
 	ret.W("\tret := rows{}")
 	ret.WF("\terr = s.%s.Select(ctx, &ret, q, tx, logger, vals...)", dbRef)

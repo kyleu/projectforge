@@ -1,4 +1,4 @@
-import { els } from "./dom";
+import { byId, els } from "./dom";
 
 export function modalInit() {
   document.addEventListener("keydown", (event) => {
@@ -54,9 +54,9 @@ export function modalNew(key: string, title: string) {
 }
 
 export function modalGetOrCreate(key: string, title: string): HTMLElement {
-  const el = document.getElementById("modal-" + key);
+  const el = byId("modal-" + key);
   if (el) {
-    const bodies = el.getElementsByClassName("modal-body");
+    const bodies = els(".modal-body", el);
     if (bodies.length !== 1) {
       throw new Error("unable to find modal body");
     }
@@ -66,7 +66,7 @@ export function modalGetOrCreate(key: string, title: string): HTMLElement {
 }
 
 export function modalGetBody(m: HTMLElement) {
-  const bodies = m.getElementsByClassName("modal-body");
+  const bodies = els(".modal-body", m);
   if (bodies.length !== 1) {
     throw new Error("unable to find modal body");
   }
@@ -74,7 +74,7 @@ export function modalGetBody(m: HTMLElement) {
 }
 
 export function modalGetHeader(m: HTMLElement) {
-  const bodies = m.getElementsByClassName("modal-header");
+  const bodies = els(".modal-header", m);
   if (bodies.length !== 1) {
     throw new Error("unable to find modal header");
   }
@@ -86,7 +86,7 @@ export function modalSetTitle(m: HTMLElement, title: string) {
   if (!hd) {
     throw new Error("unable to find modal header");
   }
-  const t = hd.getElementsByTagName("h2");
+  const t = els("h2", hd);
   if (t.length !== 1) {
     throw new Error("unable to find modal title");
   }

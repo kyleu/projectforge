@@ -1,9 +1,9 @@
-import { els } from "./dom";
+import { els, opt } from "./dom";
 
 const selected = "--selected";
 
 export function setSiblingToNull(el: HTMLElement) {
-  const i = el.parentElement?.parentElement?.querySelector("input");
+  const i = el.parentElement?.parentElement && opt<HTMLInputElement>("input", el.parentElement.parentElement);
   if (!i) {
     throw new Error("no associated input found");
   }

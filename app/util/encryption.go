@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"hash/fnv"
 	"io"
 	"strings"
@@ -117,6 +118,11 @@ func HashFNV128UUID(s string) uuid.UUID {
 func HashSHA256(s string) string {
 	h := sha256.Sum256([]byte(s))
 	return base64.URLEncoding.EncodeToString(h[:])
+}
+
+func HashSHA256Hex(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(sum[:12])
 }
 
 func getKey(logger Logger) []byte {

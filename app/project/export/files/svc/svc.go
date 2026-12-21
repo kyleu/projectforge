@@ -2,6 +2,7 @@ package svc
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -98,6 +99,7 @@ func serviceStruct(m *model.Model, isRO bool, isAudit bool) *golang.Block {
 	if isAudit {
 		ret.WF("\t%s *audit.Service", util.StringPad("audit", size))
 	}
+	helper.ModelSection(ret, m, "serviceFields", 1)
 	if m.HasTag("events") {
 		if len(m.PKs()) == 1 {
 			ret.WB()
@@ -132,7 +134,13 @@ func serviceNew(m *model.Model, isRO bool, isAudit bool) *golang.Block {
 		})
 		ret.W("\t}")
 	}
-	ret.WF("\treturn &Service{db: db%s}", callSuffix)
+	if slices.Contains(m.Config.GetStringArrayOpt("sections"), "serviceInit") {
+		ret.WF("\tret := &Service{db: db%s}", callSuffix)
+		helper.ModelSection(ret, m, "serviceInit", 1)
+		ret.W("\treturn ret")
+	} else {
+		ret.WF("\treturn &Service{db: db%s}", callSuffix)
+	}
 	ret.W("}")
 	return ret
 }

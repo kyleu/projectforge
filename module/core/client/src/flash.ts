@@ -1,3 +1,5 @@
+import { byId, els } from "./dom";
+
 function fade(el: HTMLElement) {
   setTimeout(() => {
     el.style.opacity = "0";
@@ -8,8 +10,8 @@ function fade(el: HTMLElement) {
 }
 
 export function flashCreate(key: string, level: "success" | "error", msg: string) {
-  let container = document.getElementById("flash-container");
-  if (container === null) {
+  let container = byId("flash-container");
+  if (!container) {
     container = document.createElement("div");
     container.id = "flash-container";
     document.body.insertAdjacentElement("afterbegin", container);
@@ -40,11 +42,11 @@ export function flashCreate(key: string, level: "success" | "error", msg: string
 }
 
 export function flashInit() {
-  const container = document.getElementById("flash-container");
-  if (container === null) {
+  const container = byId("flash-container");
+  if (!container) {
     return flashCreate;
   }
-  const x = container.querySelectorAll<HTMLElement>(".flash");
+  const x = els<HTMLElement>(".flash", container);
   if (x.length > 0) {
     x.forEach(fade);
   }

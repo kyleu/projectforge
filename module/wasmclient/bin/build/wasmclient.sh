@@ -7,5 +7,5 @@ dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$dir/../.."
 
 echo "building {{{ .Name }}} WASM client library..."
-mkdir -p build/wasm
-GOOS=js GOARCH=wasm go build -o ./assets/wasm/{{{ .Exec }}}.wasm ./app/wasm/wasm_cmd/main.go
+mkdir -p assets/wasm
+GOEXPERIMENT=jsonv2 GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o ./assets/wasm/{{{ .Exec }}}.wasm ./app/wasm/wasm_cmd/...

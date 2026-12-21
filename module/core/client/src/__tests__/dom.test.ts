@@ -16,14 +16,14 @@ describe("dom helpers", () => {
     expect(items).toHaveLength(2);
   });
 
-  it("opt returns undefined or a single element and warns on multiples", () => {
+  it("opt returns the first match without enumerating all matches", () => {
     document.body.innerHTML = '<div class="one"></div><div class="two"></div><div class="two"></div>';
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const all = vi.spyOn(document, "querySelectorAll");
 
     expect(opt<HTMLElement>(".missing")).toBeUndefined();
     expect(opt<HTMLElement>(".one")).toBeInstanceOf(HTMLElement);
-    expect(opt<HTMLElement>(".two")).toBeUndefined();
-    expect(warn).toHaveBeenCalledOnce();
+    expect(opt(".two")).toBe(document.body.children[1]);
+    expect(all).not.toHaveBeenCalled();
   });
 
   it("req throws when missing", () => {

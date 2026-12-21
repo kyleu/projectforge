@@ -30,11 +30,11 @@ func Embed(path string) (*Entry, error) {
 	if path == "embed.go" {
 		return nil, errors.New("invalid asset")
 	}
+	cacheMu.Lock()
+	defer cacheMu.Unlock()
 	if x, ok := cache[path]; ok {
 		return x, nil
 	}
-	cacheMu.Lock()
-	defer cacheMu.Unlock()
 	data, err := FS.ReadFile(path)
 	if err != nil {
 		return nil, errors.Wrapf(err, "error reading asset at [%s]", path)

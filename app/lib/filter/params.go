@@ -36,7 +36,10 @@ var ParamsNoLimit = &Params{Limit: -1}
 
 func ParamsWithDefaultOrdering(key string, params *Params, orderings ...*Ordering) *Params {
 	if params == nil {
-		return ParamsWithDefaultOrdering(key, &Params{Key: key}, orderings...)
+		return &Params{Key: key, Orderings: orderings}
+	}
+	if params == ParamsNoLimit {
+		return &Params{Key: key, Limit: -1, Orderings: orderings}
 	}
 	if len(params.Orderings) == 0 {
 		params.Orderings = orderings
@@ -45,8 +48,9 @@ func ParamsWithDefaultOrdering(key string, params *Params, orderings ...*Orderin
 }
 
 func (p *Params) Sanitize(key string, defaultOrderings ...*Ordering) *Params {
-	if p == nil {
-		return &Params{Key: key, Orderings: defaultOrderings}
+	// The no-limit sentinel is shared by concurrent service calls.
+	if p == nil || p == ParamsNoLimit {
+		return ParamsWithDefaultOrdering(key, p, defaultOrderings...)
 	}
 	if p.Limit == 0 || p.Limit > MaxRows {
 		p.Limit = PageSize

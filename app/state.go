@@ -72,7 +72,8 @@ func (s *State) AppVersion() string {
 
 func (s *State) Close(ctx context.Context, logger util.Logger) error {
 	defer func() { _ = telemetry.Close(ctx) }()
-	return s.Services.Close(ctx, logger)
+	closeErr := s.Services.Close(ctx, logger)
+	return closeErr
 }
 
 func Bootstrap(ctx context.Context, bi *BuildInfo, cfgDir string, port uint16, debug bool, logger util.Logger) (*State, error) {
@@ -81,7 +82,9 @@ func Bootstrap(ctx context.Context, bi *BuildInfo, cfgDir string, port uint16, d
 		return nil, err
 	}
 
+	// $PF_SECTION_START(telemetry)$
 	telemetryDisabled := util.GetEnvBoolAny(false, "disable_telemetry", "telemetry_disabled")
+	// $PF_SECTION_END(telemetry)$
 	st, err := NewState(ctx, debug, bi, fs, !telemetryDisabled, port, logger)
 	if err != nil {
 		return nil, err

@@ -1,28 +1,19 @@
-export function els<T extends HTMLElement>(selector: string, context?: Element): readonly T[] {
-  let result: NodeListOf<Element>;
-  if (context) {
-    result = context.querySelectorAll(selector);
-  } else {
-    result = document.querySelectorAll(selector);
-  }
-  const ret: T[] = [];
-  result.forEach((v) => {
-    ret.push(v as T);
-  });
-  return ret;
+export function els<T extends HTMLElement = HTMLElement>(
+  selector: string,
+  context: ParentNode = document
+): readonly T[] {
+  return Array.from(context.querySelectorAll<T>(selector));
 }
 
-export function opt<T extends HTMLElement>(selector: string, context?: Element): T | undefined {
-  const e = els<T>(selector, context);
-  switch (e.length) {
-    case 0:
-      return undefined;
-    case 1:
-      return e[0];
-    default:
-      console.warn(`found [${e.length.toString()}] elements with selector [${selector}], wanted zero or one`);
-      return undefined;
-  }
+export function opt<T extends HTMLElement = HTMLElement>(
+  selector: string,
+  context: ParentNode = document
+): T | undefined {
+  return context.querySelector<T>(selector) ?? undefined;
+}
+
+export function byId(id: string): HTMLElement | undefined {
+  return document.getElementById(id) ?? undefined;
 }
 
 export function req<T extends HTMLElement>(selector: string, context?: Element): T {

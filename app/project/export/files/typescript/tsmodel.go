@@ -8,11 +8,29 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
-func tsModelConstructor(m *model.Model, enums enum.Enums, ret *golang.Block) {
+func tsFieldsAndConstructor(cols model.Columns, enums enum.Enums, ret *golang.Block) {
+	lastRequired := -1
+	for i, col := range cols {
+		optional := col.Nullable || col.HasTag("optional-json")
+		if !optional {
+			lastRequired = i
+		}
+		ret.WF("  %s%s: %s;%s", col.Camel(), util.Choose(optional, "?", ""), tsType(col.Type, enums), col.CommentString())
+	}
+	ret.WB()
+	// Only trailing arguments may be omitted. Earlier optional fields need
+	// an explicit undefined to preserve the positions of required arguments.
 	s := &util.StringSlice{}
-	for _, col := range m.Columns {
-		optional := util.Choose(col.Nullable || col.HasTag("optional-json"), " | undefined", "")
-		s.Pushf("%s: %s%s", col.Camel(), tsType(col.Type, enums), optional)
+	for i, col := range cols {
+		t := tsType(col.Type, enums)
+		switch {
+		case i > lastRequired:
+			s.Pushf("%s?: %s", col.Camel(), t)
+		case col.Nullable || col.HasTag("optional-json"):
+			s.Pushf("%s: %s | undefined", col.Camel(), t)
+		default:
+			s.Pushf("%s: %s", col.Camel(), t)
+		}
 	}
 	args := s.JoinCommas()
 	if len(args) < 106 {
@@ -25,7 +43,7 @@ func tsModelConstructor(m *model.Model, enums enum.Enums, ret *golang.Block) {
 		}
 		ret.W("  ) {")
 	}
-	for _, col := range m.Columns {
+	for _, col := range cols {
 		ret.WF("    this.%s = %s;", col.Camel(), col.Camel())
 	}
 	ret.W("  }")
@@ -34,12 +52,7 @@ func tsModelConstructor(m *model.Model, enums enum.Enums, ret *golang.Block) {
 func tsModel(m *model.Model, enums enum.Enums) (*golang.Block, error) {
 	ret := golang.NewBlock("ts-model-"+m.Name, "ts")
 	ret.WF("export class %s {", m.Proper())
-	for _, col := range m.Columns {
-		optional := util.Choose(col.Nullable || col.HasTag("optional-json"), " | undefined", "")
-		ret.WF("  %s: %s%s;%s", col.Camel(), tsType(col.Type, enums), optional, col.CommentString())
-	}
-	ret.WB()
-	tsModelConstructor(m, enums, ret)
+	tsFieldsAndConstructor(m.Columns, enums, ret)
 	err := tsFromObject(m.Columns, m, enums, ret)
 	if err != nil {
 		return nil, err

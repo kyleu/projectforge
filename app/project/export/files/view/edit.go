@@ -16,19 +16,20 @@ import (
 
 func edit(m *model.Model, p *project.Project, args *metamodel.Args, linebreak string) (*file.File, error) {
 	g := golang.NewGoTemplate([]string{"views", m.PackageWithGroup("v")}, "Edit.html")
-	lo.ForEach(helper.ImportsForTypes("webedit", "", m.Columns.Types()...), func(imp *model.Import, _ int) {
+	editCols := m.Columns.NotDerived().WithoutTags("created", "updated", "no-edit")
+	lo.ForEach(helper.ImportsForTypes("webedit", "", editCols.Types()...), func(imp *model.Import, _ int) {
 		g.AddImport(imp)
 	})
 	g.AddImport(helper.ImpApp, helper.ImpComponents, helper.ImpComponentsEdit, helper.ImpCutil, helper.ImpLayout, helper.ImpAppUtil)
 	g.AddImport(helper.AppImport(m.PackageWithGroup("")))
 
-	imps, err := helper.EnumImports(m.Columns.Types(), m.PackageWithGroup(""), args.Enums)
+	imps, err := helper.EnumImports(editCols.Types(), m.PackageWithGroup(""), args.Enums)
 	if err != nil {
 		return nil, err
 	}
 	g.AddImport(imps...)
 	g.AddImport(m.Imports.Supporting("viewedit")...)
-	veb, err := exportViewEditBody(m, p, args)
+	veb, err := exportViewEditBody(m, p, args, editCols)
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +48,7 @@ func exportViewEditClass(m *model.Model) *golang.Block {
 	return ret
 }
 
-func exportViewEditBody(m *model.Model, p *project.Project, args *metamodel.Args) (*golang.Block, error) {
+func exportViewEditBody(m *model.Model, p *project.Project, args *metamodel.Args, editCols model.Columns) (*golang.Block, error) {
 	delMsg := fmt.Sprintf("Are you sure you wish to delete %s [{%%%%s p.Model.TitleString() %%%%}]?", m.TitleLower())
 	ret := golang.NewBlock("EditBody", "func")
 	ret.W("{%% func (p *Edit) Body(as *app.State, ps *cutil.PageState) %%}")
@@ -64,7 +65,6 @@ func exportViewEditBody(m *model.Model, p *project.Project, args *metamodel.Args
 	ret.WF("    <form action=%q class=\"mt\" method=\"post\">", rt)
 	ret.W("      <table class=\"mt expanded\">")
 	ret.W("        <tbody>")
-	editCols := m.Columns.NotDerived().WithoutTags("created", "updated")
 	for _, col := range editCols {
 		var id string
 		if len(m.RelationsFor(col)) > 0 {
@@ -88,7 +88,7 @@ func exportViewEditBody(m *model.Model, p *project.Project, args *metamodel.Args
 
 	var scripts []string
 	for _, rel := range m.Relations {
-		if len(rel.Src) != 1 {
+		if len(rel.Src) != 1 || editCols.Get(rel.Src[0]) == nil {
 			continue
 		}
 		relScript, err := exportViewEditRelation(m, rel, p, args)

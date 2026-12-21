@@ -7,7 +7,9 @@ import (
 	"sync"
 	"time"{{{ if .HasUser }}}
 
-	"github.com/google/uuid"{{{ end }}}
+	"github.com/google/uuid"{{{ end }}}{{{ if .HasModules "migration" "readonlydb" }}}{{{ if not .HasUser }}}
+{{{ end }}}
+	"github.com/pkg/errors"{{{ end }}}
 {{{ if .HasAccount }}}
 	"{{{ .Package }}}/app/lib/auth"{{{ end }}}{{{ if .HasModules "migration" "readonlydb" }}}
 	"{{{ .Package }}}/app/lib/database"{{{ end }}}{{{ if .HasModule "filesystem" }}}
@@ -85,6 +87,7 @@ func (s *State) AppVersion() string {
 
 func (s *State) Close(ctx context.Context, logger util.Logger) error {
 	defer func() { _ = telemetry.Close(ctx) }()
+	closeErr := s.Services.Close(ctx, logger)
 	{{{ if .HasModule "migration" }}}if err := s.DB.Close(); err != nil {
 		logger.Errorf("error closing database: %+v", err)
 	}
@@ -94,7 +97,7 @@ func (s *State) Close(ctx context.Context, logger util.Logger) error {
 	{{{ end }}}{{{ if .HasModule "graphql" }}}if err := s.GraphQL.Close(); err != nil {
 		logger.Errorf("error closing GraphQL service: %+v", err)
 	}
-	{{{ end }}}return s.Services.Close(ctx, logger)
+	{{{ end }}}return closeErr
 }{{{ if .HasUser }}}
 
 func (s *State) User(ctx context.Context, id uuid.UUID, logger util.Logger) (*user.User, error) {
@@ -110,7 +113,9 @@ func Bootstrap(ctx context.Context, bi *BuildInfo{{{ if .HasModule "filesystem" 
 		return nil, err
 	}
 
-	{{{ end }}}telemetryDisabled := util.GetEnvBoolAny(false, "disable_telemetry", "telemetry_disabled")
+	{{{ end }}}// $PF_SECTION_START(telemetry)$
+	telemetryDisabled := util.GetEnvBoolAny(false, "disable_telemetry", "telemetry_disabled")
+	// $PF_SECTION_END(telemetry)$
 	st, err := NewState(ctx, debug, bi{{{ if .HasModule "filesystem" }}}, fs{{{ end }}}, !telemetryDisabled, port, logger)
 	if err != nil {
 		return nil, err
@@ -128,7 +133,10 @@ func Bootstrap(ctx context.Context, bi *BuildInfo{{{ if .HasModule "filesystem" 
 
 	db, err := database.OpenDefaultMySQL(ctx, logger){{{ end }}}{{{ end }}}{{{ end }}}{{{ end }}}
 	if err != nil {
-		logger.Errorf("unable to open default database: %+v", err)
+		if db != nil {
+			_ = db.Close()
+		}
+		return nil, errors.Wrap(err, "open default database")
 	}
 	st.DB = db{{{ end }}}{{{ if .HasModule "readonlydb" }}}
 	roSuffix := "_readonly"
@@ -150,12 +158,18 @@ func Bootstrap(ctx context.Context, bi *BuildInfo{{{ if .HasModule "filesystem" 
 		st.DBRead, err = database.OpenSQLServerDatabase(ctx, rKey, paramsR, logger){{{ end }}}{{{ end }}}{{{ end }}}
 	}
 	if err != nil {
-		logger.Errorf("unable to open default read-only database: %v", err)
+		{{{ if .HasModule "migration" }}}_ = db.Close()
+		{{{ end }}}if st.DBRead != nil {
+			_ = st.DBRead.Close()
+		}
+		return nil, errors.Wrap(err, "open read-only database")
 	}
 	st.DBRead.ReadOnly = true{{{ end }}}
 	svcs, err := NewServices(ctx, st, logger)
 	if err != nil {
-		return nil, err
+		{{{ if .HasModule "readonlydb" }}}_ = st.DBRead.Close()
+		{{{ end }}}{{{ if .HasModule "migration" }}}_ = db.Close()
+		{{{ end }}}return nil, err
 	}
 	logger.Debugf("created app state in [%s]", util.MicrosToMillis(t.End()))
 	st.Services = svcs

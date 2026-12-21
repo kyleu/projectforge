@@ -2,6 +2,10 @@
 version: 2
 
 project_name: {{{ .Key }}}
+
+before:
+  hooks:
+    - ./bin/build/wasmclient.sh
 {{{ if .HasSlack }}}
 announce:
   slack:

@@ -73,6 +73,9 @@ func buildTP(ctx context.Context, endpoint string) (*sdktrace.TracerProvider, er
 }
 
 func Close(ctx context.Context) error {
+	if tracerProvider == nil {
+		return nil
+	}
 	return tracerProvider.Shutdown(ctx)
 }
 

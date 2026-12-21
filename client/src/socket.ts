@@ -50,6 +50,9 @@ export class Socket {
   connectTime?: number;
   closed?: boolean;
   sock?: WebSocket;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private openedAt?: number;
+  private connectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     debug: boolean,
@@ -57,7 +60,8 @@ export class Socket {
     r: (m: SocketMessage) => void,
     e: (svc: string, err: string) => void,
     url?: string,
-    id?: string
+    id?: string,
+    private readonly retry?: (seconds: number) => void
   ) {
     this.debug = debug;
     this.open = o;
@@ -79,10 +83,16 @@ export class Socket {
       });
       unloadHandlerAttached = true;
     }
+    if (this.closed || appUnloading) return;
+    clearTimeout(this.retryTimer);
     this.connectTime = Date.now();
+    this.openedAt = undefined;
     this.sock = new WebSocket(socketUrl(this.url));
+    this.connectTimer = setTimeout(() => this.sock?.close(), 10000);
     this.sock.onopen = () => {
+      clearTimeout(this.connectTimer);
       this.connected = true;
+      this.openedAt = Date.now();
       this.pendingMessages.forEach((msg) => {
         this.send(msg);
       });
@@ -113,34 +123,39 @@ export class Socket {
       this.err("socket", event.type);
     };
     this.sock.onclose = () => {
-      if (appUnloading || this.closed) {
-        return;
-      }
+      clearTimeout(this.connectTimer);
       this.connected = false;
-      const elapsed = this.connectTime ? Date.now() - this.connectTime : 0;
-      if (elapsed > 0 && elapsed < 2000) {
-        this.pauseSeconds = this.pauseSeconds * 2;
-        if (this.debug) {
-          console.debug(`socket closed immediately, reconnecting in ${this.pauseSeconds.toString()} seconds`);
-        }
-        setTimeout(() => {
-          this.connect();
-        }, this.pauseSeconds * 1000);
-      } else {
-        console.debug("socket closed after [" + elapsed.toString() + "ms]");
-        setTimeout(() => {
-          this.connect();
-        }, this.pauseSeconds * 500);
-      }
+      if (appUnloading || this.closed) return;
+      // A brief successful handshake must not reset backoff during an outage.
+      if (this.openedAt !== undefined && Date.now() - this.openedAt >= 10000) this.pauseSeconds = 1;
+      this.pauseSeconds = Math.min(this.pauseSeconds * 2, 30);
+      this.retry?.(this.pauseSeconds);
+      this.retryTimer = setTimeout(() => this.connect(), this.pauseSeconds * 1000);
     };
+  }
+
+  reconnect(force = false) {
+    if (this.closed || (this.connected && !force)) return;
+    this.connected = false;
+    clearTimeout(this.connectTimer);
+    clearTimeout(this.retryTimer);
+    if (this.sock) {
+      this.sock.onclose = null;
+      this.sock.onerror = null;
+      this.sock.onopen = null;
+      this.sock.onmessage = null;
+      this.sock.close();
+    }
+    this.connect();
   }
 
   disconnect() {
     this.closed = true;
-    setTimeout(() => {
-      this.sock?.close();
-      console.debug("[socket] closed");
-    }, 500);
+    this.connected = false;
+    clearTimeout(this.connectTimer);
+    clearTimeout(this.retryTimer);
+    this.pendingMessages = [];
+    this.sock?.close();
   }
 
   send(msg: SocketMessage) {

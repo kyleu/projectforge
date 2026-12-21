@@ -16,7 +16,7 @@ type WASM struct {
 }
 
 func NewWASM() (*WASM, error) {
-	ret := &WASM{CloseCh: make(chan struct{})}
+	ret := &WASM{closeCh: make(chan struct{})}
 
 	logFn := func(level string, occurred time.Time, loggerName string, message string, caller util.ValueMap, stack string, fields util.ValueMap) {
 		ret.Log(level, occurred, loggerName, message, caller, stack, fields)

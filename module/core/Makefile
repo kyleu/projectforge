@@ -16,18 +16,19 @@ templates:
 .PHONY: build
 build: export GOEXPERIMENT=jsonv2
 build: templates ## Build all binaries{{{ if .HasModule "wasmclient" }}}
-	@GOOS=js GOARCH=wasm {{{ .GoBinarySafe }}} build -o ./assets/wasm/{{{ .Exec }}}.wasm ./app/wasm/wasm_cmd/...{{{ end }}}
+	@./bin/build/wasmclient.sh{{{ end }}}
 	@{{{ .GoBinarySafe }}} build -gcflags "all=-N -l" -o build/debug/{{{ .Exec }}} .
 
 .PHONY: build-verbose
 build-verbose: export GOEXPERIMENT=jsonv2
-build-verbose: templates ## Build all binaries
+build-verbose: templates ## Build all binaries{{{ if .HasModule "wasmclient" }}}
+	@./bin/build/wasmclient.sh{{{ end }}}
 	@go build -v -x -gcflags "all=-N -l" -o build/debug/{{{ .Exec }}} .
 
 .PHONY: build-release
 build-release: export GOEXPERIMENT=jsonv2
 build-release: templates ## Build all binaries without debug information, clean up after{{{ if .HasModule "wasmclient" }}}
-	@GOOS=js GOARCH=wasm {{{ .GoBinarySafe }}} build -o ./assets/wasm/{{{ .Exec }}}.wasm ./app/wasm/wasm_cmd/...{{{ end }}}
+	@./bin/build/wasmclient.sh{{{ end }}}
 	@{{{ .GoBinarySafe }}} build -ldflags '-s -w' -trimpath -o build/release/{{{ .Exec }}} .
 
 .PHONY: lint
@@ -39,3 +40,6 @@ help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .DEFAULT_GOAL := help
+
+# $PF_SECTION_START(targets)$
+# $PF_SECTION_END(targets)$

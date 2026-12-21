@@ -87,7 +87,7 @@ func Model(m *model.Model, args *metamodel.Args, linebreak string) (*file.File, 
 	if !m.SkipController() {
 		g.AddBlocks(modelWebPath(g, m), modelBreadcrumb(m))
 	}
-	g.AddBlocks(gohelper.BlockToData(m, m.Columns.NotDerived(), "", args.Database), fd)
+	g.AddBlocks(gohelper.BlockToData(g, m, args.Database), fd)
 	return g.Render(linebreak)
 }
 

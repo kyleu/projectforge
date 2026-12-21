@@ -53,6 +53,24 @@ func TestParamsWithDefaultOrdering(t *testing.T) {
 	}
 }
 
+func TestNoLimitOrderingsAreRequestLocal(t *testing.T) {
+	t.Parallel()
+	for _, key := range []string{"songs", "ratings"} {
+		t.Run(key, func(t *testing.T) {
+			t.Parallel()
+			order := &filter.Ordering{Column: key}
+			for _, p := range []*filter.Params{
+				filter.ParamsNoLimit.Sanitize(key, order),
+				filter.ParamsWithDefaultOrdering(key, filter.ParamsNoLimit, order),
+			} {
+				if p == filter.ParamsNoLimit || p.Key != key || p.Limit != -1 || len(p.Orderings) != 1 || p.Orderings[0] != order {
+					t.Fatalf("unexpected no-limit params for %s: %+v", key, p)
+				}
+			}
+		})
+	}
+}
+
 func TestParams_Sanitize(t *testing.T) {
 	t.Parallel()
 	defaultOrdering := &filter.Ordering{Column: "id", Asc: true}

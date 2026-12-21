@@ -13,7 +13,8 @@ import (
 )
 
 func controllerDetail(g *golang.File, models model.Models, m *model.Model, grp *model.Column, audit bool, prefix string, enums enum.Enums) *golang.Block {
-	rrels := models.ReverseRelations(m.Name)
+	rrels := models.WithController().ReverseRelations(m.Name)
+
 	ret := blockFor(m, prefix, grp, util.KeyDetail)
 	var grpHistory string
 	if grp != nil {
@@ -23,6 +24,7 @@ func controllerDetail(g *golang.File, models model.Models, m *model.Model, grp *
 	ret.WF("\t\tret, err := %sFromPath(r, as, ps)", m.Package)
 	ret.WE(2, `""`)
 	checkGrp(ret, grp)
+	helper.ModelSection(ret, m, "detail", 2)
 	ret.WF("\t\tps.SetTitleAndData(ret.TitleString()+\" (%s)\", ret)", m.Title())
 	_, shouldIncDel := lo.Find(rrels, func(r *model.Relation) bool {
 		return models.Get(r.Table).IsSoftDelete()

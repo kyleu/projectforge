@@ -3,7 +3,6 @@
 package util_test
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 
@@ -21,14 +20,17 @@ var (
 func TestErrorDetailAndMerge(t *testing.T) {
 	t.Parallel()
 
-	wrapped := fmt.Errorf("wrap: %w", errRoot)
+	wrapped := errors.Wrap(errRoot, "wrap")
 
 	detail := util.GetErrorDetail(wrapped, true)
-	if detail == nil || detail.Message == "" {
-		t.Fatalf("expected error detail")
+	if detail == nil || detail.Message != "wrap: root" || len(detail.Stack) == 0 {
+		t.Fatalf("expected wrapped message and stack, got %+v", detail)
 	}
-	if detail.Cause == nil || detail.Cause.Message != "root" {
-		t.Fatalf("expected wrapped cause, got %+v", detail.Cause)
+	for detail.Cause != nil {
+		detail = detail.Cause
+	}
+	if detail.Message != errRoot.Error() {
+		t.Fatalf("expected wrapped cause, got %+v", detail)
 	}
 
 	if util.ErrorMerge(nil, nil) != nil {

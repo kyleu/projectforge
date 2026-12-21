@@ -1,14 +1,14 @@
-import { els } from "./dom";
+import { byId, els } from "./dom";
 
 const keys: string[] = [];
 
 function call(mockup: Element, sel: string, f: (el: HTMLElement) => void) {
-  const q = mockup.querySelectorAll(sel);
+  const q = els(sel, mockup);
   if (q.length === 0) {
     throw new Error("empty query selector [" + sel + "]");
   }
   q.forEach((x) => {
-    f(x as HTMLElement);
+    f(x);
   });
 }
 
@@ -25,7 +25,7 @@ function setFG(mockup: Element, sel: string, v: string) {
 }
 
 function set(mode: string, key: string, v: string) {
-  const mockup = document.querySelector("#mockup-" + mode);
+  const mockup = byId("mockup-" + mode);
   if (!mockup) {
     console.error("can't find mockup for mode [" + mode + "]");
     return;

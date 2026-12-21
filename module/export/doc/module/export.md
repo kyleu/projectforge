@@ -66,6 +66,22 @@ This module generates code based on your project's schema configuration. The gen
 - Custom validation rules
 - Export field configurations
 
+### Preserving Application Code
+
+Add a `sections` array to a model's `config` to request named Go sections. For example, `"config": {"sections": ["serviceFields", "serviceInit", "detail"]}` enables custom service state, initialization, and detail handling. Generate once, then put project code between the matching start and end comments. Subsequent generations preserve those lines. Keep larger functions in separate files.
+
+| Section | Location |
+| --- | --- |
+| `serviceFields` | Inside the service struct |
+| `serviceInit` | After constructing `ret` in `NewService` |
+| `toData` | Before binding model values for database writes |
+| `listWhere`, `searchWhere` | Before the list or search query uses `wc` |
+| `countWhere` | Before the count query uses `whereClause` |
+| `detail` | After the controller loads `ret` |
+| `edit` | Before the controller saves `frm`, with the original row in `ret` |
+
+Use the `no-edit` column tag for non-key fields managed by application code. Generated forms omit these fields, discard submitted values, and retain existing values on updates.
+
 ## Source Code
 
 - **Repository**: https://github.com/kyleu/projectforge/tree/main/module/export

@@ -101,8 +101,10 @@ describe("socket", () => {
     ws.triggerMessage({ channel: "c", cmd: "close-connection", param: {} });
     expect(sock.closed).toBe(true);
 
-    vi.advanceTimersByTime(500);
+    expect(sock.connected).toBe(false);
     expect(ws.closeCalled).toBe(true);
+    vi.advanceTimersByTime(60000);
+    expect(MockWebSocket.instances).toHaveLength(1);
   });
 
   it("reports invalid message payloads", () => {
@@ -148,4 +150,67 @@ describe("socket", () => {
     vi.advanceTimersByTime(1);
     expect(MockWebSocket.instances).toHaveLength(2);
   });
+});
+
+it("caps retries, resets after a stable connection, and cancels pending retries", () => {
+  vi.useFakeTimers();
+  const sock = new Socket(
+    false,
+    () => undefined,
+    () => undefined,
+    () => undefined,
+    "ws://example"
+  );
+  for (let i = 0; i < 10; i++) {
+    MockWebSocket.instances[MockWebSocket.instances.length - 1]?.triggerClose();
+    expect(sock.pauseSeconds).toBeLessThanOrEqual(30);
+    vi.advanceTimersByTime(sock.pauseSeconds * 1000);
+  }
+  expect(sock.pauseSeconds).toBe(30);
+  MockWebSocket.instances[MockWebSocket.instances.length - 1]?.triggerOpen();
+  vi.advanceTimersByTime(10000);
+  MockWebSocket.instances[MockWebSocket.instances.length - 1]?.triggerClose();
+  expect(sock.connected).toBe(false);
+  expect(sock.pauseSeconds).toBe(2);
+  const count = MockWebSocket.instances.length;
+  sock.disconnect();
+  vi.advanceTimersByTime(60000);
+  expect(MockWebSocket.instances).toHaveLength(count);
+});
+it("retries immediately on resume without leaving an old retry timer", () => {
+  vi.useFakeTimers();
+  const sock = new Socket(
+    false,
+    () => undefined,
+    () => undefined,
+    () => undefined,
+    "ws://example"
+  );
+  MockWebSocket.instances[0].triggerClose();
+  sock.reconnect();
+  expect(MockWebSocket.instances).toHaveLength(2);
+  MockWebSocket.instances[1].triggerOpen();
+  vi.advanceTimersByTime(60000);
+  expect(MockWebSocket.instances).toHaveLength(2);
+  sock.disconnect();
+});
+
+it("times out a stalled handshake and retries with backoff", () => {
+  vi.useFakeTimers();
+  const retry = vi.fn();
+  const sock = new Socket(
+    false,
+    () => undefined,
+    () => undefined,
+    () => undefined,
+    "ws://example",
+    undefined,
+    retry
+  );
+  vi.advanceTimersByTime(10000);
+  expect(MockWebSocket.instances[0].closeCalled).toBe(true);
+  expect(retry).toHaveBeenCalledWith(2);
+  vi.advanceTimersByTime(2000);
+  expect(MockWebSocket.instances).toHaveLength(2);
+  sock.disconnect();
 });

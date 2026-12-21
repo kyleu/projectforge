@@ -41,6 +41,7 @@ func serviceList(m *model.Model, dbRef string) *golang.Block {
 		ret.WF("\t\twc = %q", delCols[0].NameQuoted()+helper.TextIsNull)
 		ret.W("\t}")
 	}
+	helper.ModelSection(ret, m, "listWhere", 1)
 	ret.WF("\tq := database.SQLSelect(columnsString, %s, wc, params.OrderByString(), params.Limit, params.Offset, s.db.Type)", tableClause)
 	ret.W("\tret := rows{}")
 	ret.WF("\terr := s.%s.Select(ctx, &ret, q, tx, logger)", dbRef)
@@ -93,6 +94,7 @@ func serviceCount(g *golang.File, m *model.Model, dbRef string) *golang.Block {
 		ret.W("\t\t}")
 		ret.W("\t}")
 	}
+	helper.ModelSection(ret, m, "countWhere", 1)
 	ret.WF("\tq := database.SQLSelectSimple(\"count(*) as x\", %s, s.db.Type, whereClause)", tableClause)
 	ret.WF("\tret, err := s.%s.SingleInt(ctx, q, tx, logger, args...)", dbRef)
 	ret.W("\tif err != nil {")

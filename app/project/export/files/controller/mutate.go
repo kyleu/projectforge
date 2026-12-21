@@ -139,6 +139,10 @@ func controllerEdit(m *model.Model, grp *model.Column, prefix string, enums enum
 	lo.ForEach(m.PKs(), func(pk *model.Column, _ int) {
 		ret.WF("\t\tfrm.%s = ret.%s", pk.Proper(), pk.Proper())
 	})
+	for _, col := range m.Columns.NotDerived().NonPKs().WithTag("no-edit") {
+		ret.WF("\t\tfrm.%s = ret.%s", col.Proper(), col.Proper())
+	}
+	helper.ModelSection(ret, m, "edit", 2)
 	ret.WF("\t\terr = as.Services.%s.Update(ps.Context, nil, frm, ps.Logger)", m.Proper())
 	ret.W("\t\tif err != nil {")
 	ret.WF("\t\t\treturn \"\", errors.Wrapf(err, \"unable to update %s [%%%%s]\", frm.String())", m.Proper())
@@ -179,6 +183,9 @@ func controllerModelFromForm(m *model.Model) *golang.Block {
 	ret.W("\tif err != nil {")
 	ret.WF("\t\treturn nil, errors.Wrap(err, \"unable to parse form\")")
 	ret.W("\t}")
+	for _, col := range m.Columns.NotDerived().NonPKs().WithTag("no-edit") {
+		ret.WF("\tdelete(frm, %q)", col.CamelNoReplace())
+	}
 	ret.WF("\tret, _, err := %s.%sFromMap(frm, setPK)", m.Package, m.Proper())
 	ret.W("\treturn ret, err")
 	ret.W("}")
