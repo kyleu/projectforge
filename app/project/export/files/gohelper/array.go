@@ -83,7 +83,7 @@ func ModelArrayGet(g *golang.File, m metamodel.StringProvider, cols model.Column
 			g.AddImport(helper.ImpSlices)
 			return fmt.Sprintf("slices.Equal(x.%s, %s)", pk.Proper(), pk.Camel())
 		}
-		return fmt.Sprintf("x.%s == %s", pk.Proper(), pk.Camel())
+		return equalColumn(pk, "x."+pk.Proper(), pk.Camel())
 	})
 
 	ret.WF("\treturn lo.FindOrElse(%s, nil, func(x *%s) bool {", m.FirstLetter(), m.Proper())
@@ -97,7 +97,12 @@ func ModelArrayToMap(m metamodel.StringProvider, pkKey string, pkType string) *g
 	ret := golang.NewBlock(m.Proper()+"ArrayToMap", "func")
 	ret.WF("func (%s %s) ToMap() map[%s]*%s {", m.FirstLetter(), m.ProperPlural(), pkType, m.Proper())
 	ret.WF("\treturn lo.SliceToMap(%s, func(xx *%s) (%s, *%s) {", m.FirstLetter(), m.Proper(), pkType, m.Proper())
-	ret.WF("\t\treturn xx.%s, xx", pkKey)
+	if pkKey == "ToPK()" {
+		ret.W("\t\tkey := xx.ToPK()")
+		ret.W("\t\treturn key, xx")
+	} else {
+		ret.WF("\t\treturn xx.%s, xx", pkKey)
+	}
 	ret.W("\t})")
 	ret.W("}")
 	return ret
@@ -135,7 +140,13 @@ func modelArrayGetByMulti(m metamodel.StringProvider, col *model.Column, enums e
 	t, _ := col.ToGoType(m.PackageName(), enums)
 	ret.WF("func (%s %s) GetBy%s(%s ...%s) %s {", m.FirstLetter(), m.ProperPlural(), name, col.CamelPlural(), t, m.ProperPlural())
 	ret.WF("\treturn lo.Filter(%s, func(xx *%s, _ int) bool {", m.FirstLetter(), m.Proper())
-	ret.WF("\t\treturn lo.Contains(%s, xx.%s)", col.CamelPlural(), col.Proper())
+	if isTimeColumn(col) {
+		ret.WF("\t\treturn lo.ContainsBy(%s, func(v %s) bool {", col.CamelPlural(), t)
+		ret.W("\t\t\treturn " + equalColumn(col, "xx."+col.Proper(), "v"))
+		ret.W("\t\t})")
+	} else {
+		ret.WF("\t\treturn lo.Contains(%s, xx.%s)", col.CamelPlural(), col.Proper())
+	}
 	ret.W("\t})")
 	ret.W("}")
 	return ret
@@ -146,7 +157,7 @@ func modelArrayGetBySingle(m metamodel.StringProvider, col *model.Column, enums 
 	t, _ := col.ToGoType(m.PackageName(), enums)
 	ret.WF("func (%s %s) GetBy%s(%s %s) %s {", m.FirstLetter(), m.ProperPlural(), col.Proper(), col.Camel(), t, m.ProperPlural())
 	ret.WF("\treturn lo.Filter(%s, func(xx *%s, _ int) bool {", m.FirstLetter(), m.Proper())
-	ret.WF("\t\treturn xx.%s == %s", col.Proper(), col.Camel())
+	ret.W("\t\treturn " + equalColumn(col, "xx."+col.Proper(), col.Camel()))
 	ret.W("\t})")
 	ret.W("}")
 	return ret
@@ -208,4 +219,23 @@ func modelArrayTitleStrings(m metamodel.StringProvider) *golang.Block {
 	ret.W("\treturn ret")
 	ret.W("}")
 	return ret
+}
+
+func isTimeColumn(c *model.Column) bool {
+	switch c.Type.Key() {
+	case types.KeyDate, types.KeyTimestamp, types.KeyTimestampZoned:
+		return true
+	default:
+		return false
+	}
+}
+
+func equalColumn(c *model.Column, left, right string) string {
+	if !isTimeColumn(c) {
+		return left + " == " + right
+	}
+	if c.Nullable {
+		return fmt.Sprintf("util.TimeEqual(%s, %s)", left, right)
+	}
+	return left + ".Equal(" + right + ")"
 }

@@ -8,8 +8,6 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
-const testHello = "hello"
-
 func TestCast(t *testing.T) {
 	t.Parallel()
 
@@ -51,12 +49,12 @@ func TestCast(t *testing.T) {
 		type MyStruct struct {
 			Name string
 		}
-		var v any = MyStruct{Name: "test"}
+		var v any = MyStruct{Name: testText}
 		result, err := util.Cast[MyStruct](v)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if result.Name != "test" {
+		if result.Name != testText {
 			t.Errorf("expected 'test', got '%s'", result.Name)
 		}
 	})

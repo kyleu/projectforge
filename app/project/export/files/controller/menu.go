@@ -81,6 +81,8 @@ func menuBlockV(models model.Models, args *metamodel.Args, groups map[string][]s
 	}
 
 	v := golang.NewBlock("items", "var")
+	// Projects freely reuse icon names, titles and keys across menu items.
+	v.Lints = append(v.Lints, "goconst")
 	switch len(lines) {
 	case 0:
 		// noop

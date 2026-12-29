@@ -195,7 +195,7 @@ func TestUUIDRegex(t *testing.T) {
 		t.Parallel()
 		re := regexp.MustCompile("^" + util.UUIDRegex + "$")
 		invalidUUIDs := []string{
-			"not-a-uuid",
+			testNotAUuid,
 			"550e8400-e29b-41d4-a716",
 			"550e8400e29b41d4a716446655440000",
 		}

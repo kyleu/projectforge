@@ -108,7 +108,7 @@ func TestNilBool_JSON(t *testing.T) {
 		nb.Valid = true
 		nb.Bool = true
 		data := util.ToJSON(nb)
-		if data != "true" {
+		if data != trueText {
 			t.Errorf("expected 'true', got %s", data)
 		}
 	})
@@ -156,7 +156,7 @@ func TestNilFloat64_JSON(t *testing.T) {
 		nf.Valid = true
 		nf.Float64 = 3.14
 		data := util.ToJSON(nf)
-		if data != "3.14" {
+		if data != piText {
 			t.Errorf("expected '3.14', got %s", data)
 		}
 	})
@@ -204,7 +204,7 @@ func TestNilInt32_JSON(t *testing.T) {
 		ni.Valid = true
 		ni.Int32 = 42
 		data := util.ToJSON(ni)
-		if data != "42" {
+		if data != test42 {
 			t.Errorf("expected '42', got %s", data)
 		}
 	})
@@ -279,7 +279,7 @@ func TestNilString_JSON(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if !ns.Valid || ns.String != "world" {
+		if !ns.Valid || ns.String != testWorld {
 			t.Errorf("expected valid 'world', got %+v", ns)
 		}
 	})

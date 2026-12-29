@@ -7,14 +7,19 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const (
+	zeroSeconds  = "0s"
+	twentyMillis = "20ms"
+)
+
 func TestMillisToString(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		input    int
 		expected string
 	}{
-		{0, "0s"},
-		{999, "0s"},
+		{0, zeroSeconds},
+		{999, zeroSeconds},
 		{1_000, "0:01"},
 		{10_000, "0:10"},
 		{100_000, "1:40"},
@@ -43,8 +48,8 @@ func TestMicrosToMillis(t *testing.T) {
 		{1_000, "1ms"},
 		{19_000, "19ms"},
 		{19_999, "19.999ms"},
-		{20_000, "20ms"},
-		{20_500, "20ms"},
+		{20_000, twentyMillis},
+		{20_500, twentyMillis},
 	}
 
 	for _, tt := range tests {

@@ -12,10 +12,12 @@ import (
 	"github.com/samber/lo"
 )
 
+const windowsOS = "windows"
+
 var winLB, saneLB = "\r\n", "\n"
 
 var StringDefaultLinebreak = func() string {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == windowsOS {
 		return winLB
 	}
 	return saneLB

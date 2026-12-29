@@ -14,6 +14,8 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const testDark = "dark"
+
 const requestBody = "hello"
 
 func TestLoadPageStateNoCookie(t *testing.T) {
@@ -39,7 +41,7 @@ func TestLoadPageStateWithCookieAndFlashes(t *testing.T) {
 	logger := zap.NewNop().Sugar()
 	sess := util.ValueMap{
 		csession.WebFlashKey: "success:ok;error:bad",
-		"profile":            util.ToJSON(&user.Profile{Name: "", Mode: "dark"}),
+		"profile":            util.ToJSON(&user.Profile{Name: "", Mode: testDark}),
 	}
 	enc, err := util.EncryptMessage(nil, util.ToJSONCompact(sess), logger)
 	if err != nil {
@@ -49,7 +51,7 @@ func TestLoadPageStateWithCookieAndFlashes(t *testing.T) {
 	rr := httptest.NewRecorder()
 	wc := cutil.NewWriteCounter(rr)
 	req := newRequest(http.MethodPost, "http://example.com/path", bytes.NewBufferString(requestBody))
-	req.AddCookie(csession.NewCookie(enc))
+	req.AddCookie(csession.NewCookie(enc, false))
 
 	ps := cutil.LoadPageState(nil, wc, req, "test", logger)
 	if len(ps.Flashes) != 2 {
@@ -58,7 +60,7 @@ func TestLoadPageStateWithCookieAndFlashes(t *testing.T) {
 	if _, ok := ps.Session[csession.WebFlashKey]; ok {
 		t.Fatalf("expected flash key to be removed from session")
 	}
-	if ps.Profile == nil || ps.Profile.Name != user.DefaultProfile.Name || ps.Profile.Mode != "dark" {
+	if ps.Profile == nil || ps.Profile.Name != user.DefaultProfile.Name || ps.Profile.Mode != testDark {
 		t.Fatalf("profile was [%v]", ps.Profile)
 	}
 	if string(ps.RequestBody) != requestBody {

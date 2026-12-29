@@ -76,7 +76,7 @@ func LoadPageState(as *app.State, w *WriteCounter, r *http.Request, key string, 
 	u, _ := as.User(ctx, prof.ID, logger){{{ end }}}
 
 	return &PageState{
-		Action: key, Method: r.Method, URI: r.URL, Flashes: flashes, Session: session,
+		Secure: r.TLS != nil, Action: key, Method: r.Method, URI: r.URL, Flashes: flashes, Session: session,
 		OS: os, OSVersion: ua.OSVersion, Browser: browser, BrowserVersion: ua.Version, Platform: platform, Transport: r.URL.Scheme,
 		{{{ if .HasUser }}}User: u, {{{ end }}}Profile: prof, {{{ if .HasAccount }}}Accounts: accts, Authed: isAuthed, Admin: isAdmin, {{{ end }}}Params: params,
 		Icons: util.ArrayCopy(initialIcons), Started: util.TimeCurrent(), Logger: logger, Context: ctx, Span: span, RequestBody: b, W: w,
@@ -103,7 +103,7 @@ func loadSession(
 	flashes := util.StringSplitAndTrim(session.GetStringOpt(csession.WebFlashKey), ";")
 	if len(flashes) > 0 {
 		delete(session, csession.WebFlashKey)
-		if e := csession.SaveSession(w, session, logger); e != nil {
+		if e := csession.SaveSession(w, r.TLS != nil, session, logger); e != nil {
 			logger.Warnf("can't save session: %+v", e)
 		}
 	}
@@ -131,7 +131,7 @@ func loadSession(
 			return nil, nil, prof, nil
 		}{{{ end }}}
 		session["profile"] = prof
-		err = csession.SaveSession(w, session, logger)
+		err = csession.SaveSession(w, r.TLS != nil, session, logger)
 		if err != nil {
 			logger.Warnf("unable to save session for user [%s]", prof.ID.String())
 			return nil, nil, prof{{{ if .HasAccount }}}, nil{{{ end }}}

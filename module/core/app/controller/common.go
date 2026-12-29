@@ -20,6 +20,10 @@ func Head(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func errorData(status string, code int, message string) util.ValueMap {
+	return util.ValueMap{"status": status, "statusCode": code, "message": message}
+}
+
 func NotFoundAction(w http.ResponseWriter, r *http.Request) {
 	Act("notfound", w, r, func(as *app.State, ps *cutil.PageState) (string, error) {
 		return NotFoundResponse(ps.W, r)(as, ps)
@@ -34,7 +38,7 @@ func NotFoundResponse(w http.ResponseWriter, r *http.Request) func(as *app.State
 		if ps.Title == "" {
 			ps.Title = "Page not found"
 		}
-		ps.Data = util.ValueMap{"status": "notfound", "statusCode": http.StatusNotFound, "message": ps.Title}
+		ps.Data = errorData("notfound", http.StatusNotFound, ps.Title)
 		bc := util.StringSplitAndTrim(ps.URI.Path, "/")
 		bc = append(bc, "Not Found")
 		return Render(r, as, &verror.NotFound{Path: ps.URI.Path}, ps, bc...)
@@ -58,7 +62,7 @@ func Unauthorized(w http.ResponseWriter, r *http.Request, reason string{{{ if .H
 				reason = "no access"
 			}{{{ else }}}reason = "no access"{{{ end }}}
 		}
-		ps.Data = util.ValueMap{"status": "unauthorized", "statusCode": http.StatusUnauthorized, "message": reason}
+		ps.Data = errorData("unauthorized", http.StatusUnauthorized, reason)
 		return Render(r, as, &verror.Unauthorized{Path: ps.URI.Path, Message: reason{{{ if .HasAccount }}}, Accounts: accounts{{{ end }}}}, ps, bc...)
 	}
 }

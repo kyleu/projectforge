@@ -10,6 +10,8 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const arrayKey = "arr"
+
 const mapParseStr = "str"
 
 func TestGetPathAndSetPath(t *testing.T) {
@@ -19,7 +21,7 @@ func TestGetPathAndSetPath(t *testing.T) {
 		"files": util.ValueMap{
 			"readme.txt": util.ValueMap{"size": 12},
 		},
-		"arr": []any{util.ValueMap{"k": "v"}, 42},
+		arrayKey: []any{util.ValueMap{"k": "v"}, 42},
 	}
 
 	val, err := m.GetPath("files.\"readme.txt\".size", false)
@@ -55,12 +57,12 @@ func TestMapGetHelpers(t *testing.T) {
 	t.Parallel()
 
 	m := util.ValueMap{
-		"s":    mapParseStr,
-		"i":    42,
-		"f":    1.5,
-		"b":    true,
-		"arr":  []any{"a", "b"},
-		"json": []byte(`{"a":1}`),
+		"s":      mapParseStr,
+		"i":      42,
+		"f":      1.5,
+		"b":      true,
+		arrayKey: []any{"a", "b"},
+		testJSON: []byte(`{"a":1}`),
 	}
 
 	if v, err := m.GetRequired("s"); err != nil || v != mapParseStr {

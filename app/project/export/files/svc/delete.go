@@ -3,6 +3,7 @@ package svc
 import (
 	"projectforge.dev/projectforge/app/lib/metamodel"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
+	"projectforge.dev/projectforge/app/project/export/files/gohelper"
 	"projectforge.dev/projectforge/app/project/export/files/helper"
 	"projectforge.dev/projectforge/app/project/export/golang"
 	"projectforge.dev/projectforge/app/util"
@@ -45,7 +46,7 @@ func serviceSoftDelete(m *model.Model, x *metamodel.Args) (*golang.Block, error)
 		return nil, err
 	}
 	ret.WF("func (s *Service) Delete(ctx context.Context, tx *sqlx.Tx, %s, logger util.Logger) error {", argsString)
-	ret.WF("\tcols := []string{%s}", util.StringJoin(delCols.SQLQuoted(), ", "))
+	ret.WF("\tcols := []string{%s}", gohelper.SQLColumns(m, delCols))
 	ret.W("\tq := database.SQLUpdate(tableQuoted, cols, defaultWC(len(cols)), s.db.Type)")
 	ret.WF("\t_, err := s.db.Update(ctx, q, tx, 1, logger, util.TimeCurrent(), %s)", util.StringJoin(pks.CamelNames(), ", "))
 	if m.HasTag("events") {
@@ -75,7 +76,7 @@ func serviceSoftDeleteWhere(m *model.Model) *golang.Block {
 	ret := golang.NewBlock("Delete", "func")
 	ret.WF(delMsg, util.StringJoin(delCols.Names(), ", "))
 	ret.WF("func (s *Service) DeleteWhere(%s) error {", argString)
-	ret.WF("\tcols := []string{%s}", util.StringJoin(delCols.SQLQuoted(), ", "))
+	ret.WF("\tcols := []string{%s}", gohelper.SQLColumns(m, delCols))
 	ret.W("\tq := database.SQLUpdate(tableQuoted, cols, wc, s.db.Type)")
 	ret.W("\t_, err := s.db.Update(ctx, q, tx, expected, logger, append([]any{util.TimeCurrent()}, values...)...)")
 	ret.W("\treturn err")

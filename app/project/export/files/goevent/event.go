@@ -32,6 +32,7 @@ func Event(evt *model.Event, args *metamodel.Args, goVersion string, linebreak s
 	}
 	g.AddImport(imps...)
 	g.AddImport(evt.Imports.Supporting("event")...)
+	gohelper.AddFieldConstants(g, evt, evt.Columns)
 
 	str, err := eventStruct(evt, args)
 	if err != nil {

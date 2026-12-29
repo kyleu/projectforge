@@ -8,6 +8,7 @@ import (
 	"projectforge.dev/projectforge/app/lib/metamodel"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
 	"projectforge.dev/projectforge/app/lib/types"
+	"projectforge.dev/projectforge/app/project/export/files/gohelper"
 	"projectforge.dev/projectforge/app/project/export/files/helper"
 	"projectforge.dev/projectforge/app/project/export/golang"
 	"projectforge.dev/projectforge/app/util"
@@ -253,7 +254,7 @@ func serviceSave(g *golang.File, m *model.Model, audit bool) (*golang.Block, err
 	if err := serviceAddCreatedUpdated(g, m, ret, false); err != nil {
 		return nil, err
 	}
-	q := util.StringJoin(m.PKs().SQLQuoted(), ", ")
+	q := gohelper.SQLColumns(m, m.PKs())
 	var pkOpt string
 	ret.WF("\tq := database.SQLUpsert(tableQuoted%s, columnsQuoted, len(models), []string{%s}, columnsQuoted, s.db.Type)", pkOpt, q)
 	ret.WF("\tdata := lo.FlatMap(models, func(model *%s, _ int) []any {", m.Proper())

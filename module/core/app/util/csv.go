@@ -25,11 +25,12 @@ func ToCSV(data any) ([]string, [][]string, error) {
 		}
 		return csvdata[0], csvdata[1:], nil
 	}
+	errorColumns := []string{"Error", "Message"}
 	if x, err := Cast[error](data); err == nil {
-		return []string{"Error", "Message"}, [][]string{{fmt.Sprintf("%T", x), x.Error()}}, nil
+		return errorColumns, [][]string{{fmt.Sprintf("%T", x), x.Error()}}, nil
 	}
 	if x, err := Cast[*ErrorDetail](data); err == nil {
-		return []string{"Error", "Message"}, [][]string{{x.Type, x.Message}}, nil
+		return errorColumns, [][]string{{x.Type, x.Message}}, nil
 	}
 	return nil, nil, errors.Errorf("unable to transform [%T] to CSV", data)
 }

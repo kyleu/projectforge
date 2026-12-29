@@ -38,6 +38,7 @@ func Model(m *model.Model, args *metamodel.Args, linebreak string) (*file.File, 
 	g.AddImport(imps...)
 
 	g.AddImport(m.Imports.Supporting("model")...)
+	gohelper.AddFieldConstants(g, m, m.Columns)
 
 	if !m.SkipController() {
 		g.AddBlocks(defaultRoute(m), routeMethod())

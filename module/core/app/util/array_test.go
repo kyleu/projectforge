@@ -10,6 +10,32 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const (
+	testEmptyArray          = "empty array"
+	testSingleElement       = "single element"
+	testAbc                 = "abc"
+	testIntegers            = "integers"
+	trueText                = "true"
+	piText                  = "3.14"
+	testWorld               = "world"
+	test12345               = "12345"
+	testAnd                 = "and"
+	testApple               = "apple"
+	testBanana              = "banana"
+	testCherry              = "cherry"
+	testX1                  = "x1"
+	testX2                  = "x2"
+	testX3                  = "x3"
+	testEmptySlice          = "empty slice"
+	testIntSlice            = "int slice"
+	testPointerToSlice      = "pointer to slice"
+	testArray               = "array"
+	testNLargerThanArray    = "n larger than array"
+	testNSmallerThanArray   = "n smaller than array"
+	testNEqualToArrayLength = "n equal to array length"
+	testNIsZero             = "n is zero"
+)
+
 func TestStringArrayMaxLength(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -17,10 +43,10 @@ func TestStringArrayMaxLength(t *testing.T) {
 		input    []string
 		expected int
 	}{
-		{name: "empty array", input: []string{}, expected: 0},
-		{name: "single element", input: []string{"hello"}, expected: 5},
-		{name: "multiple elements with same length", input: []string{"abc", "def", "ghi"}, expected: 3},
-		{name: "multiple elements with different lengths", input: []string{"a", "abc", "abcde"}, expected: 5},
+		{name: testEmptyArray, input: []string{}, expected: 0},
+		{name: testSingleElement, input: []string{testHello}, expected: 5},
+		{name: "multiple elements with same length", input: []string{testAbc, testDef, "ghi"}, expected: 3},
+		{name: "multiple elements with different lengths", input: []string{"a", testAbc, "abcde"}, expected: 5},
 	}
 
 	for _, tt := range tests {
@@ -41,9 +67,9 @@ func TestArrayToStringArray(t *testing.T) {
 		input    []any
 		expected []string
 	}{
-		{name: "empty array", input: []any{}, expected: []string{}},
-		{name: "integers", input: []any{1, 2, 3}, expected: []string{"1", "2", "3"}},
-		{name: "mixed types", input: []any{1, "hello", true, 3.14}, expected: []string{"1", "hello", "true", "3.14"}},
+		{name: testEmptyArray, input: []any{}, expected: []string{}},
+		{name: testIntegers, input: []any{1, 2, 3}, expected: []string{"1", "2", "3"}},
+		{name: "mixed types", input: []any{1, testHello, true, 3.14}, expected: []string{"1", testHello, trueText, piText}},
 	}
 
 	for _, tt := range tests {
@@ -65,8 +91,8 @@ func TestStringArrayQuoted(t *testing.T) {
 		input    []string
 		expected []string
 	}{
-		{name: "empty array", input: []string{}, expected: []string{}},
-		{name: "simple strings", input: []string{"hello", "world"}, expected: []string{`"hello"`, `"world"`}},
+		{name: testEmptyArray, input: []string{}, expected: []string{}},
+		{name: "simple strings", input: []string{testHello, testWorld}, expected: []string{`"hello"`, `"world"`}},
 		{name: "strings with quotes", input: []string{`a"b`, `c'd`}, expected: []string{`"a\"b"`, `"c'd"`}},
 	}
 
@@ -89,9 +115,9 @@ func TestStringArrayFromAny(t *testing.T) {
 		maxLength int
 		expected  []string
 	}{
-		{name: "empty array", input: []any{}, maxLength: 0, expected: []string{}},
-		{name: "mixed types no truncation", input: []any{1, "hello", true, []byte("world")}, maxLength: 0, expected: []string{"1", "hello", "true", "world"}},
-		{name: "with truncation", input: []any{"abcdefghij", "12345"}, maxLength: 5, expected: []string{"abcde... (truncated)", "12345"}},
+		{name: testEmptyArray, input: []any{}, maxLength: 0, expected: []string{}},
+		{name: "mixed types no truncation", input: []any{1, testHello, true, []byte("world")}, maxLength: 0, expected: []string{"1", testHello, trueText, testWorld}},
+		{name: "with truncation", input: []any{"abcdefghij", test12345}, maxLength: 5, expected: []string{"abcde... (truncated)", test12345}},
 	}
 
 	for _, tt := range tests {
@@ -113,8 +139,8 @@ func TestArrayCopy(t *testing.T) {
 		expected []int
 	}{
 		{name: "nil array", input: nil, expected: nil},
-		{name: "empty array", input: []int{}, expected: []int{}},
-		{name: "integers", input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
+		{name: testEmptyArray, input: []int{}, expected: []int{}},
+		{name: testIntegers, input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
 	}
 
 	for _, tt := range tests {
@@ -145,7 +171,7 @@ func TestArrayRemoveDuplicates(t *testing.T) {
 		input    []int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, expected: []int{}},
+		{name: testEmptyArray, input: []int{}, expected: []int{}},
 		{name: "no duplicates", input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
 		{name: "with duplicates", input: []int{1, 2, 2, 3, 1, 4}, expected: []int{1, 2, 3, 4}},
 	}
@@ -190,7 +216,7 @@ func TestArraySorted(t *testing.T) {
 		input    []int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, expected: []int{}},
+		{name: testEmptyArray, input: []int{}, expected: []int{}},
 		{name: "already sorted", input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
 		{name: "unsorted", input: []int{3, 1, 2}, expected: []int{1, 2, 3}},
 	}
@@ -254,7 +280,7 @@ func TestArrayLimit(t *testing.T) {
 		expectedArray []int
 		expectedRest  int
 	}{
-		{name: "empty array", input: []int{}, limit: 5, expectedArray: []int{}, expectedRest: 0},
+		{name: testEmptyArray, input: []int{}, limit: 5, expectedArray: []int{}, expectedRest: 0},
 		{name: "limit larger than array", input: []int{1, 2, 3}, limit: 5, expectedArray: []int{1, 2, 3}, expectedRest: 0},
 		{name: "limit smaller than array", input: []int{1, 2, 3, 4, 5}, limit: 3, expectedArray: []int{1, 2, 3}, expectedRest: 2},
 		{name: "limit zero", input: []int{1, 2, 3}, limit: 0, expectedArray: []int{1, 2, 3}, expectedRest: 0},
@@ -282,11 +308,11 @@ func TestStringArrayOxfordComma(t *testing.T) {
 		separator string
 		expected  string
 	}{
-		{name: "empty array", input: []string{}, separator: "and", expected: ""},
-		{name: "single element", input: []string{"apple"}, separator: "and", expected: "apple"},
-		{name: "two elements", input: []string{"apple", "banana"}, separator: "and", expected: "apple and banana"},
-		{name: "three elements", input: []string{"apple", "banana", "cherry"}, separator: "and", expected: "apple, banana, and cherry"},
-		{name: "four elements", input: []string{"apple", "banana", "cherry", "date"}, separator: "or", expected: "apple, banana, cherry, or date"},
+		{name: testEmptyArray, input: []string{}, separator: testAnd, expected: ""},
+		{name: testSingleElement, input: []string{testApple}, separator: testAnd, expected: testApple},
+		{name: "two elements", input: []string{testApple, testBanana}, separator: testAnd, expected: "apple and banana"},
+		{name: "three elements", input: []string{testApple, testBanana, testCherry}, separator: testAnd, expected: "apple, banana, and cherry"},
+		{name: "four elements", input: []string{testApple, testBanana, testCherry, "date"}, separator: "or", expected: "apple, banana, cherry, or date"},
 	}
 
 	for _, tt := range tests {
@@ -311,8 +337,8 @@ func TestArrayTransform(t *testing.T) {
 		fn       func(int) string
 		expected []string
 	}{
-		{name: "empty array", input: []int{}, fn: tx, expected: []string{}},
-		{name: "transform integers to strings", input: []int{1, 2, 3}, fn: tx, expected: []string{"x1", "x2", "x3"}},
+		{name: testEmptyArray, input: []int{}, fn: tx, expected: []string{}},
+		{name: "transform integers to strings", input: []int{1, 2, 3}, fn: tx, expected: []string{testX1, testX2, testX3}},
 	}
 
 	for _, tt := range tests {
@@ -338,7 +364,7 @@ func TestArraySplit(t *testing.T) {
 		expectedTrue  []int
 		expectedFalse []int
 	}{
-		{name: "empty array", input: []int{}, fn: fn, expectedTrue: []int{}, expectedFalse: []int{}},
+		{name: testEmptyArray, input: []int{}, fn: fn, expectedTrue: []int{}, expectedFalse: []int{}},
 		{name: "split even/odd", input: []int{1, 2, 3, 4, 5}, fn: fn, expectedTrue: []int{2, 4}, expectedFalse: []int{1, 3, 5}},
 		{name: "all true", input: []int{2, 4, 6}, fn: fn, expectedTrue: []int{2, 4, 6}, expectedFalse: []int{}},
 		{name: "all false", input: []int{1, 3, 5}, fn: fn, expectedTrue: []int{}, expectedFalse: []int{1, 3, 5}},
@@ -380,7 +406,7 @@ func TestArrayRemoveNil(t *testing.T) {
 		input    []*int
 		expected []*int
 	}{
-		{name: "empty array", input: []*int{}, expected: []*int{}},
+		{name: testEmptyArray, input: []*int{}, expected: []*int{}},
 		{name: "no nil elements", input: []*int{&i1, &i2, &i3}, expected: []*int{&i1, &i2, &i3}},
 		{name: "some nil elements", input: []*int{&i1, nil, &i2, nil, &i3}, expected: []*int{&i1, &i2, &i3}},
 		{name: "all nil elements", input: []*int{nil, nil, nil}, expected: []*int{}},
@@ -417,7 +443,7 @@ func TestArrayRemoveEmpty(t *testing.T) {
 		input    []string
 		expected []string
 	}{
-		{name: "empty array", input: []string{}, expected: []string{}},
+		{name: testEmptyArray, input: []string{}, expected: []string{}},
 		{name: "no empty elements", input: []string{"a", "b", "c"}, expected: []string{"a", "b", "c"}},
 		{name: "some empty elements", input: []string{"a", "", "b", "", "c"}, expected: []string{"a", "b", "c"}},
 		{name: "all empty elements", input: []string{"", "", ""}, expected: []string{}},
@@ -438,7 +464,7 @@ func TestArrayRemoveEmpty(t *testing.T) {
 		input    []int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, expected: []int{}},
+		{name: testEmptyArray, input: []int{}, expected: []int{}},
 		{name: "no zero elements", input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
 		{name: "some zero elements", input: []int{1, 0, 2, 0, 3}, expected: []int{1, 2, 3}},
 		{name: "all zero elements", input: []int{0, 0, 0}, expected: []int{}},
@@ -463,7 +489,7 @@ func TestArrayDereference(t *testing.T) {
 		input    []*int
 		expected []int
 	}{
-		{name: "empty array", input: []*int{}, expected: []int{}},
+		{name: testEmptyArray, input: []*int{}, expected: []int{}},
 		{name: "simple array", input: []*int{&i1, &i2, &i3}, expected: []int{1, 2, 3}},
 	}
 
@@ -485,11 +511,11 @@ func TestLengthAny(t *testing.T) {
 		input    any
 		expected int
 	}{
-		{name: "empty slice", input: []int{}, expected: 0},
-		{name: "int slice", input: []int{1, 2, 3}, expected: 3},
+		{name: testEmptySlice, input: []int{}, expected: 0},
+		{name: testIntSlice, input: []int{1, 2, 3}, expected: 3},
 		{name: "string slice", input: []string{"a", "b", "c"}, expected: 3},
-		{name: "pointer to slice", input: &[]int{1, 2, 3, 4}, expected: 4},
-		{name: "array", input: [3]int{1, 2, 3}, expected: 3},
+		{name: testPointerToSlice, input: &[]int{1, 2, 3, 4}, expected: 4},
+		{name: testArray, input: [3]int{1, 2, 3}, expected: 3},
 	}
 
 	for _, tt := range tests {
@@ -510,10 +536,10 @@ func TestArrayFromAny(t *testing.T) {
 		input    any
 		expected []int
 	}{
-		{name: "empty slice", input: []int{}, expected: []int{}},
-		{name: "int slice", input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
-		{name: "pointer to slice", input: &[]int{1, 2, 3, 4}, expected: []int{1, 2, 3, 4}},
-		{name: "array", input: [3]int{1, 2, 3}, expected: []int{1, 2, 3}},
+		{name: testEmptySlice, input: []int{}, expected: []int{}},
+		{name: testIntSlice, input: []int{1, 2, 3}, expected: []int{1, 2, 3}},
+		{name: testPointerToSlice, input: &[]int{1, 2, 3, 4}, expected: []int{1, 2, 3, 4}},
+		{name: testArray, input: [3]int{1, 2, 3}, expected: []int{1, 2, 3}},
 		{name: "single value", input: 42, expected: []int{42}},
 	}
 
@@ -538,12 +564,12 @@ func TestArrayTest(t *testing.T) {
 		input    any
 		expected bool
 	}{
-		{name: "empty slice", input: []int{}, expected: true},
+		{name: testEmptySlice, input: []int{}, expected: true},
 		{name: "non-empty slice", input: []int{1, 2, 3}, expected: true},
-		{name: "array", input: [3]int{1, 2, 3}, expected: true},
-		{name: "string", input: "not an array", expected: false},
+		{name: testArray, input: [3]int{1, 2, 3}, expected: true},
+		{name: testString, input: "not an array", expected: false},
 		{name: "integer", input: 42, expected: false},
-		{name: "struct", input: struct{ name string }{"test"}, expected: false},
+		{name: "struct", input: struct{ name string }{testText}, expected: false},
 	}
 
 	for _, tt := range tests {
@@ -589,11 +615,11 @@ func TestArrayFirstN(t *testing.T) {
 		n        int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, n: 3, expected: []int{}},
-		{name: "n larger than array", input: []int{1, 2, 3}, n: 5, expected: []int{1, 2, 3}},
-		{name: "n smaller than array", input: []int{1, 2, 3, 4, 5}, n: 3, expected: []int{1, 2, 3}},
-		{name: "n equal to array length", input: []int{1, 2, 3}, n: 3, expected: []int{1, 2, 3}},
-		{name: "n is zero", input: []int{1, 2, 3}, n: 0, expected: []int{}},
+		{name: testEmptyArray, input: []int{}, n: 3, expected: []int{}},
+		{name: testNLargerThanArray, input: []int{1, 2, 3}, n: 5, expected: []int{1, 2, 3}},
+		{name: testNSmallerThanArray, input: []int{1, 2, 3, 4, 5}, n: 3, expected: []int{1, 2, 3}},
+		{name: testNEqualToArrayLength, input: []int{1, 2, 3}, n: 3, expected: []int{1, 2, 3}},
+		{name: testNIsZero, input: []int{1, 2, 3}, n: 0, expected: []int{}},
 	}
 
 	for _, tt := range tests {
@@ -615,11 +641,11 @@ func TestArrayLastN(t *testing.T) {
 		n        int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, n: 3, expected: []int{}},
-		{name: "n larger than array", input: []int{1, 2, 3}, n: 5, expected: []int{1, 2, 3}},
-		{name: "n smaller than array", input: []int{1, 2, 3, 4, 5}, n: 3, expected: []int{3, 4, 5}},
-		{name: "n equal to array length", input: []int{1, 2, 3}, n: 3, expected: []int{1, 2, 3}},
-		{name: "n is zero", input: []int{1, 2, 3}, n: 0, expected: []int{}},
+		{name: testEmptyArray, input: []int{}, n: 3, expected: []int{}},
+		{name: testNLargerThanArray, input: []int{1, 2, 3}, n: 5, expected: []int{1, 2, 3}},
+		{name: testNSmallerThanArray, input: []int{1, 2, 3, 4, 5}, n: 3, expected: []int{3, 4, 5}},
+		{name: testNEqualToArrayLength, input: []int{1, 2, 3}, n: 3, expected: []int{1, 2, 3}},
+		{name: testNIsZero, input: []int{1, 2, 3}, n: 0, expected: []int{}},
 	}
 
 	for _, tt := range tests {
@@ -645,7 +671,7 @@ func TestArrayReplaceOrAdd(t *testing.T) {
 		replace  int
 		expected []int
 	}{
-		{name: "empty array", input: []int{}, fn: chk, replace: 42, expected: []int{42}},
+		{name: testEmptyArray, input: []int{}, fn: chk, replace: 42, expected: []int{42}},
 		{name: "element found", input: []int{1, 2, 3}, fn: chk, replace: 42, expected: []int{1, 42, 3}},
 		{name: "element not found", input: []int{1, 3, 5}, fn: chk, replace: 42, expected: []int{1, 3, 5, 42}},
 		{name: "multiple matches (should replace first)", input: []int{1, 2, 3, 2, 4}, fn: chk, replace: 42, expected: []int{1, 42, 3, 2, 4}},
@@ -680,8 +706,8 @@ func TestMapError(t *testing.T) {
 		expected    []string
 		expectError bool
 	}{
-		{name: "empty array", input: []int{}, fn: chk, expected: []string{}},
-		{name: "no errors", input: []int{1, 2, 3}, fn: chk, expected: []string{"x1", "x2", "x3"}},
+		{name: testEmptyArray, input: []int{}, fn: chk, expected: []string{}},
+		{name: "no errors", input: []int{1, 2, 3}, fn: chk, expected: []string{testX1, testX2, testX3}},
 		{name: "with error", input: []int{1, 2, 3, 4, 5}, fn: chk3, expected: nil, expectError: true},
 	}
 

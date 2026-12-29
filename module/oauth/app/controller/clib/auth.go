@@ -25,7 +25,7 @@ func AuthDetail(w http.ResponseWriter, r *http.Request) {
 		n, u, _, err := auth.CompleteUserAuth(prv, w, r, ps.Session, ps.Logger)
 		if err == nil {
 			if ps.Profile.SetName(n) {
-				err = csession.SaveProfile(ps.Profile, w, ps.Session, ps.Logger)
+				err = csession.SaveProfile(ps.Profile, w, ps.Secure, ps.Session, ps.Logger)
 				if err != nil {
 					return "", err
 				}
@@ -48,7 +48,7 @@ func AuthCallback(w http.ResponseWriter, r *http.Request) {
 			return "", err
 		}
 		if ps.Profile.SetName(n) {
-			err = csession.SaveProfile(ps.Profile, w, ps.Session, ps.Logger)
+			err = csession.SaveProfile(ps.Profile, w, ps.Secure, ps.Session, ps.Logger)
 			if err != nil {
 				return "", err
 			}

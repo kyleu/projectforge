@@ -14,18 +14,20 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const test123 = "123"
+
 func TestPathHelpers(t *testing.T) {
 	t.Parallel()
 	u := uuid.New()
 	req := newRequest(http.MethodGet, "http://example.com/items/123", http.NoBody)
 	req = mux.SetURLVars(req, map[string]string{
-		"id":   "123",
-		"flag": "true",
-		"arr":  "a, b",
-		"uuid": u.String(),
+		testIDKey: test123,
+		"flag":    "true",
+		"arr":     "a, b",
+		"uuid":    u.String(),
 	})
 
-	if got, err := cutil.PathString(req, "id", false); err != nil || got != "123" {
+	if got, err := cutil.PathString(req, "id", false); err != nil || got != test123 {
 		t.Fatalf("PathString returned [%v], err=[%v]", got, err)
 	}
 

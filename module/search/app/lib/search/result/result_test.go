@@ -9,6 +9,15 @@ import (
 )
 
 const (
+	testItem     = "item"
+	titleCharlie = "Charlie"
+	testBob      = "Bob"
+	testCharlie  = "charlie"
+	upperBob     = "BOB"
+	testZach     = "Zach"
+)
+
+const (
 	typeUser  = "user"
 	typeAdmin = "admin"
 	nameAlice = "Alice"
@@ -58,12 +67,12 @@ func TestResults_Sort_ByType(t *testing.T) {
 
 	results := result.Results{
 		{Type: typeUser, Title: nameAlice},
-		{Type: "item", Title: "Book"},
-		{Type: typeAdmin, Title: "Charlie"},
+		{Type: testItem, Title: "Book"},
+		{Type: typeAdmin, Title: titleCharlie},
 	}
 	sorted := results.Sort()
 
-	expected := []string{typeAdmin, "item", typeUser}
+	expected := []string{typeAdmin, testItem, typeUser}
 	for i, r := range sorted {
 		if r.Type != expected[i] {
 			t.Errorf("Sort()[%d].Type = %q, expected %q", i, r.Type, expected[i])
@@ -75,13 +84,13 @@ func TestResults_Sort_ByTitleWithinType(t *testing.T) {
 	t.Parallel()
 
 	results := result.Results{
-		{Type: typeUser, Title: "Charlie"},
+		{Type: typeUser, Title: titleCharlie},
 		{Type: typeUser, Title: nameAlice},
-		{Type: typeUser, Title: "Bob"},
+		{Type: typeUser, Title: testBob},
 	}
 	sorted := results.Sort()
 
-	expected := []string{nameAlice, "Bob", "Charlie"}
+	expected := []string{nameAlice, testBob, titleCharlie}
 	for i, r := range sorted {
 		if r.Title != expected[i] {
 			t.Errorf("Sort()[%d].Title = %q, expected %q", i, r.Title, expected[i])
@@ -93,13 +102,13 @@ func TestResults_Sort_CaseInsensitiveTitle(t *testing.T) {
 	t.Parallel()
 
 	results := result.Results{
-		{Type: typeUser, Title: "charlie"},
+		{Type: typeUser, Title: testCharlie},
 		{Type: typeUser, Title: nameAlice},
-		{Type: typeUser, Title: "BOB"},
+		{Type: typeUser, Title: upperBob},
 	}
 	sorted := results.Sort()
 
-	expected := []string{nameAlice, "BOB", "charlie"}
+	expected := []string{nameAlice, upperBob, testCharlie}
 	for i, r := range sorted {
 		if r.Title != expected[i] {
 			t.Errorf("Sort()[%d].Title = %q, expected %q", i, r.Title, expected[i])
@@ -135,8 +144,8 @@ func TestResults_Sort_MixedTypeAndTitle(t *testing.T) {
 	t.Parallel()
 
 	results := result.Results{
-		{Type: typeUser, Title: "Zach"},
-		{Type: typeAdmin, Title: "Bob"},
+		{Type: typeUser, Title: testZach},
+		{Type: typeAdmin, Title: testBob},
 		{Type: typeUser, Title: nameAlice},
 		{Type: typeAdmin, Title: nameAlice},
 	}
@@ -146,13 +155,13 @@ func TestResults_Sort_MixedTypeAndTitle(t *testing.T) {
 	if sorted[0].Type != typeAdmin || sorted[0].Title != nameAlice {
 		t.Errorf("sorted[0] = {%s, %s}, expected {%s, %s}", sorted[0].Type, sorted[0].Title, typeAdmin, nameAlice)
 	}
-	if sorted[1].Type != typeAdmin || sorted[1].Title != "Bob" {
+	if sorted[1].Type != typeAdmin || sorted[1].Title != testBob {
 		t.Errorf("sorted[1] = {%s, %s}, expected {%s, Bob}", sorted[1].Type, sorted[1].Title, typeAdmin)
 	}
 	if sorted[2].Type != typeUser || sorted[2].Title != nameAlice {
 		t.Errorf("sorted[2] = {%s, %s}, expected {%s, %s}", sorted[2].Type, sorted[2].Title, typeUser, nameAlice)
 	}
-	if sorted[3].Type != typeUser || sorted[3].Title != "Zach" {
+	if sorted[3].Type != typeUser || sorted[3].Title != testZach {
 		t.Errorf("sorted[3] = {%s, %s}, expected {%s, Zach}", sorted[3].Type, sorted[3].Title, typeUser)
 	}
 }

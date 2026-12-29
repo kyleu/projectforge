@@ -14,6 +14,7 @@ const (
 	threshold    = (65535 * 3) / 2
 )
 
+//nolint:goconst // Theme values come from the project configuration and may repeat.
 var Default = func() *Theme {
 	nbl := "{{{ .Theme.Light.NavBackground }}}"
 	if o := util.GetEnv("app_nav_color_light"); o != "" {

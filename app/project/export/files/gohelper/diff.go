@@ -30,7 +30,7 @@ func DiffBlock(g *golang.File, cols model.Columns, m metamodel.StringProvider, e
 }
 
 func columnDiff(g *golang.File, m metamodel.StringProvider, col *model.Column, enums enum.Enums, ret *golang.Block) error {
-	key := col.CamelNoReplace()
+	key := fieldID(m, col)
 	if col.HasTag("updated") {
 		return nil
 	}
@@ -38,13 +38,13 @@ func columnDiff(g *golang.File, m metamodel.StringProvider, col *model.Column, e
 	r := fmt.Sprintf("%sx.%s", m.FirstLetter(), col.Proper())
 	switch col.Type.Key() {
 	case types.KeyAny, types.KeyJSON, types.KeyList, types.KeyMap, types.KeyValueMap, types.KeyNumericMap, types.KeyReference, types.KeyNumeric:
-		ret.WF("\tdiffs = append(diffs, util.DiffObjects(%s, %s, %q)...)", l, r, col.Camel())
+		ret.WF("\tdiffs = append(diffs, util.DiffObjects(%s, %s, %s)...)", l, r, key)
 	case types.KeyOrderedMap:
-		ret.WF("\tdiffs = append(diffs, util.DiffObjects(%s.Map, %s.Map, %q)...)", l, r, col.Camel())
+		ret.WF("\tdiffs = append(diffs, util.DiffObjects(%s.Map, %s.Map, %s)...)", l, r, key)
 	case types.KeyBool, types.KeyInt, types.KeyFloat:
 		g.AddImport(helper.ImpFmt)
 		ret.WF("\tif %s != %s {", l, r)
-		ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, fmt.Sprint(%s), fmt.Sprint(%s)))", key, l, r)
+		ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, fmt.Sprint(%s), fmt.Sprint(%s)))", key, l, r)
 		ret.W("\t}")
 	case types.KeyEnum:
 		e, err := model.AsEnumInstance(col.Type, enums)
@@ -53,25 +53,29 @@ func columnDiff(g *golang.File, m metamodel.StringProvider, col *model.Column, e
 		}
 		ret.WF("\tif %s != %s {", l, r)
 		if e.Simple() {
-			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, string(%s), string(%s)))", key, l, r)
+			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, string(%s), string(%s)))", key, l, r)
 		} else {
-			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, %s.Key, %s.Key))", key, l, r)
+			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, %s.Key, %s.Key))", key, l, r)
 		}
 		ret.W("\t}")
 	case types.KeyString:
 		ret.WF("\tif %s != %s {", l, r)
-		ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, %s, %s))", key, l, r)
+		ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, %s, %s))", key, l, r)
 		ret.W("\t}")
 	case types.KeyDate, types.KeyTimestamp, types.KeyTimestampZoned, types.KeyUUID:
-		if col.Nullable {
-			msg := "\tif (%s == nil && %s != nil) || (%s != nil && %s == nil) || (%s != nil && %s != nil && *%s != *%s) {"
-			line := fmt.Sprintf(msg, l, r, l, r, l, r, l, r)
-			ret.W(line)
-			g.AddImport(helper.ImpFmt)
-			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, fmt.Sprint(%s), fmt.Sprint(%s))) //nolint:gocritic // it's nullable", key, l, r)
-		} else {
+		switch {
+		case isTimeColumn(col):
+			ret.WF("\tif !%s {", equalColumn(col, l, r))
+		case col.Nullable:
+			ret.WF("\tif (%[1]s == nil) != (%[2]s == nil) || (%[1]s != nil && *%[1]s != *%[2]s) {", l, r)
+		default:
 			ret.WF("\tif %s != %s {", l, r)
-			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%q, %s.String(), %s.String()))", key, l, r)
+		}
+		if col.Nullable {
+			g.AddImport(helper.ImpFmt)
+			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, fmt.Sprint(%s), fmt.Sprint(%s))) //nolint:gocritic // it's nullable", key, l, r)
+		} else {
+			ret.WF("\t\tdiffs = append(diffs, util.NewDiff(%s, %s.String(), %s.String()))", key, l, r)
 		}
 		ret.W("\t}")
 	default:

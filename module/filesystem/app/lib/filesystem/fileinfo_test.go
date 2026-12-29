@@ -8,6 +8,15 @@ import (
 	"{{{ .Package }}}/app/lib/filesystem"
 )
 
+const (
+	testTestTxt = "test.txt"
+	testText    = "test"
+	testFileTxt = "file.txt"
+	testCTxt    = "c.txt"
+	testATxt    = "a.txt"
+	testBTxt    = "b.txt"
+)
+
 func TestFileMode_ToFS(t *testing.T) {
 	t.Parallel()
 
@@ -26,8 +35,8 @@ func TestFileInfo_Equal(t *testing.T) {
 
 	t.Run("equal files", func(t *testing.T) {
 		t.Parallel()
-		f1 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o644, IsDir: false}
-		f2 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o644, IsDir: false}
+		f1 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o644, IsDir: false}
+		f2 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o644, IsDir: false}
 		if !f1.Equal(f2) {
 			t.Error("expected files to be equal")
 		}
@@ -35,7 +44,7 @@ func TestFileInfo_Equal(t *testing.T) {
 
 	t.Run("different name", func(t *testing.T) {
 		t.Parallel()
-		f1 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o644, IsDir: false}
+		f1 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o644, IsDir: false}
 		f2 := &filesystem.FileInfo{Name: "other.txt", Size: 100, Mode: 0o644, IsDir: false}
 		if f1.Equal(f2) {
 			t.Error("expected files to be different")
@@ -44,8 +53,8 @@ func TestFileInfo_Equal(t *testing.T) {
 
 	t.Run("different size", func(t *testing.T) {
 		t.Parallel()
-		f1 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o644, IsDir: false}
-		f2 := &filesystem.FileInfo{Name: "test.txt", Size: 200, Mode: 0o644, IsDir: false}
+		f1 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o644, IsDir: false}
+		f2 := &filesystem.FileInfo{Name: testTestTxt, Size: 200, Mode: 0o644, IsDir: false}
 		if f1.Equal(f2) {
 			t.Error("expected files to be different")
 		}
@@ -53,8 +62,8 @@ func TestFileInfo_Equal(t *testing.T) {
 
 	t.Run("different mode", func(t *testing.T) {
 		t.Parallel()
-		f1 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o644, IsDir: false}
-		f2 := &filesystem.FileInfo{Name: "test.txt", Size: 100, Mode: 0o755, IsDir: false}
+		f1 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o644, IsDir: false}
+		f2 := &filesystem.FileInfo{Name: testTestTxt, Size: 100, Mode: 0o755, IsDir: false}
 		if f1.Equal(f2) {
 			t.Error("expected files to be different")
 		}
@@ -62,8 +71,8 @@ func TestFileInfo_Equal(t *testing.T) {
 
 	t.Run("different IsDir", func(t *testing.T) {
 		t.Parallel()
-		f1 := &filesystem.FileInfo{Name: "test", Size: 100, Mode: 0o755, IsDir: false}
-		f2 := &filesystem.FileInfo{Name: "test", Size: 100, Mode: 0o755, IsDir: true}
+		f1 := &filesystem.FileInfo{Name: testText, Size: 100, Mode: 0o755, IsDir: false}
+		f2 := &filesystem.FileInfo{Name: testText, Size: 100, Mode: 0o755, IsDir: true}
 		if f1.Equal(f2) {
 			t.Error("expected files to be different")
 		}
@@ -75,7 +84,7 @@ func TestFileInfo_QueryEscapedPath(t *testing.T) {
 
 	t.Run("simple path", func(t *testing.T) {
 		t.Parallel()
-		f := &filesystem.FileInfo{Name: "file.txt"}
+		f := &filesystem.FileInfo{Name: testFileTxt}
 		result := f.QueryEscapedPath("dir1", "dir2")
 		expected := "/dir1/dir2/file.txt"
 		if result != expected {
@@ -95,7 +104,7 @@ func TestFileInfo_QueryEscapedPath(t *testing.T) {
 
 	t.Run("no parent directories", func(t *testing.T) {
 		t.Parallel()
-		f := &filesystem.FileInfo{Name: "file.txt"}
+		f := &filesystem.FileInfo{Name: testFileTxt}
 		result := f.QueryEscapedPath()
 		expected := "/file.txt"
 		if result != expected {
@@ -110,12 +119,12 @@ func TestFileInfos_Sorted(t *testing.T) {
 	t.Run("sorts by name", func(t *testing.T) {
 		t.Parallel()
 		infos := filesystem.FileInfos{
-			{Name: "c.txt"},
-			{Name: "a.txt"},
-			{Name: "b.txt"},
+			{Name: testCTxt},
+			{Name: testATxt},
+			{Name: testBTxt},
 		}
 		sorted := infos.Sorted()
-		if sorted[0].Name != "a.txt" || sorted[1].Name != "b.txt" || sorted[2].Name != "c.txt" {
+		if sorted[0].Name != testATxt || sorted[1].Name != testBTxt || sorted[2].Name != testCTxt {
 			t.Errorf("expected sorted order, got %v", sorted)
 		}
 	})
@@ -126,8 +135,8 @@ func TestFileInfos_Equal(t *testing.T) {
 
 	t.Run("equal slices", func(t *testing.T) {
 		t.Parallel()
-		f1 := filesystem.FileInfos{{Name: "a.txt", Size: 100}, {Name: "b.txt", Size: 200}}
-		f2 := filesystem.FileInfos{{Name: "a.txt", Size: 100}, {Name: "b.txt", Size: 200}}
+		f1 := filesystem.FileInfos{{Name: testATxt, Size: 100}, {Name: testBTxt, Size: 200}}
+		f2 := filesystem.FileInfos{{Name: testATxt, Size: 100}, {Name: testBTxt, Size: 200}}
 		if !f1.Equal(f2) {
 			t.Error("expected slices to be equal")
 		}
@@ -135,8 +144,8 @@ func TestFileInfos_Equal(t *testing.T) {
 
 	t.Run("different lengths", func(t *testing.T) {
 		t.Parallel()
-		f1 := filesystem.FileInfos{{Name: "a.txt"}}
-		f2 := filesystem.FileInfos{{Name: "a.txt"}, {Name: "b.txt"}}
+		f1 := filesystem.FileInfos{{Name: testATxt}}
+		f2 := filesystem.FileInfos{{Name: testATxt}, {Name: testBTxt}}
 		if f1.Equal(f2) {
 			t.Error("expected slices to be different")
 		}
@@ -144,8 +153,8 @@ func TestFileInfos_Equal(t *testing.T) {
 
 	t.Run("different content", func(t *testing.T) {
 		t.Parallel()
-		f1 := filesystem.FileInfos{{Name: "a.txt", Size: 100}}
-		f2 := filesystem.FileInfos{{Name: "a.txt", Size: 200}}
+		f1 := filesystem.FileInfos{{Name: testATxt, Size: 100}}
+		f2 := filesystem.FileInfos{{Name: testATxt, Size: 200}}
 		if f1.Equal(f2) {
 			t.Error("expected slices to be different")
 		}

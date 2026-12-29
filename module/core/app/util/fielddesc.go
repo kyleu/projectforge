@@ -18,17 +18,17 @@ type FieldDesc struct {
 
 func (d *FieldDesc) Parse(q any) (any, error) {
 	switch d.Type {
-	case "bool", "boolean":
+	case KeyBool, "boolean":
 		return ParseBool(q, "", true)
-	case "float":
+	case KeyFloat:
 		return ParseFloat(q, "", true)
-	case "int", "number":
+	case KeyInt, "number":
 		return ParseInt(q, "", true)
 	case "int64", "bigint":
 		return ParseInt64(q, "", true)
-	case "string", "":
+	case KeyString, "":
 		return ParseString(q, "", true)
-	case "[]string":
+	case KeyStringList:
 		return ParseArrayString(q, "", true)
 	case "time":
 		return ParseTime(q, "", true)

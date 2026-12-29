@@ -24,7 +24,7 @@ func getAuthURL(prv *Provider, w http.ResponseWriter, r *http.Request, websess u
 		return "", err
 	}
 
-	err = csession.StoreInSession(prv.ID, sess.Marshal(), w, websess, logger)
+	err = csession.StoreInSession(prv.ID, sess.Marshal(), w, r.TLS != nil, websess, logger)
 	if err != nil {
 		return "", err
 	}
@@ -41,10 +41,10 @@ func getCurrentAuths(websess util.ValueMap) user.Accounts {
 	return ret
 }
 
-func setCurrentAuths(s user.Accounts, w http.ResponseWriter, websess util.ValueMap, logger util.Logger) error {
+func setCurrentAuths(s user.Accounts, w http.ResponseWriter, secure bool, websess util.ValueMap, logger util.Logger) error {
 	s.Sort()
 	if len(s) == 0 {
-		return csession.RemoveFromSession(WebAuthKey, w, websess, logger)
+		return csession.RemoveFromSession(WebAuthKey, w, secure, websess, logger)
 	}
-	return csession.StoreInSession(WebAuthKey, s.String(), w, websess, logger)
+	return csession.StoreInSession(WebAuthKey, s.String(), w, secure, websess, logger)
 }

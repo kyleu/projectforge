@@ -16,6 +16,8 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const backPath = "/back"
+
 func newRequest(method string, target string, body io.Reader) *http.Request {
 	return httptest.NewRequestWithContext(context.Background(), method, target, body)
 }
@@ -91,7 +93,7 @@ func TestReturnToReferrer(t *testing.T) {
 	rr := httptest.NewRecorder()
 	wc := cutil.NewWriteCounter(rr)
 	ps := &cutil.PageState{
-		Session: util.ValueMap{csession.ReferKey: "/back"},
+		Session: util.ValueMap{csession.ReferKey: backPath},
 		W:       wc,
 		Logger:  zap.NewNop().Sugar(),
 	}
@@ -100,7 +102,7 @@ func TestReturnToReferrer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReturnToReferrer returned error: %v", err)
 	}
-	if redir != "/back" {
+	if redir != backPath {
 		t.Fatalf("ReturnToReferrer returned [%v]", redir)
 	}
 	if _, ok := ps.Session[csession.ReferKey]; ok {

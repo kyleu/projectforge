@@ -8,9 +8,21 @@ import (
 	"{{{ .Package }}}/app/lib/log"
 )
 
+const (
+	testNameKey               = "name"
+	testAge                   = "age"
+	testText                  = "test"
+	testIDKey                 = "id"
+	testNilParamsReturnsNil   = "nil params returns nil"
+	testNilParams             = "nil params"
+	testWithOffset            = "with offset"
+	testZeroLimitUsesPageSize = "zero limit uses page size"
+	testWithOrderings         = "with orderings"
+)
+
 func TestParamsWithDefaultOrdering(t *testing.T) {
 	t.Parallel()
-	defaultOrdering := &filter.Ordering{Column: "created_at", Asc: false}
+	defaultOrdering := &filter.Ordering{Column: testCreatedAt, Asc: false}
 
 	tests := []struct {
 		name             string
@@ -21,22 +33,22 @@ func TestParamsWithDefaultOrdering(t *testing.T) {
 	}{
 		{
 			name:             "nil params gets default orderings",
-			key:              "test",
+			key:              testText,
 			params:           nil,
 			defaultOrderings: []*filter.Ordering{defaultOrdering},
 			expectOrderings:  1,
 		},
 		{
 			name:             "empty orderings gets defaults",
-			key:              "test",
-			params:           &filter.Params{Key: "test"},
+			key:              testText,
+			params:           &filter.Params{Key: testText},
 			defaultOrderings: []*filter.Ordering{defaultOrdering},
 			expectOrderings:  1,
 		},
 		{
 			name:             "existing orderings preserved",
-			key:              "test",
-			params:           &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: true}}},
+			key:              testText,
+			params:           &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}}},
 			defaultOrderings: []*filter.Ordering{defaultOrdering},
 			expectOrderings:  1,
 		},
@@ -73,7 +85,7 @@ func TestNoLimitOrderingsAreRequestLocal(t *testing.T) {
 
 func TestParams_Sanitize(t *testing.T) {
 	t.Parallel()
-	defaultOrdering := &filter.Ordering{Column: "id", Asc: true}
+	defaultOrdering := &filter.Ordering{Column: testIDKey, Asc: true}
 
 	tests := []struct {
 		name           string
@@ -85,35 +97,35 @@ func TestParams_Sanitize(t *testing.T) {
 		{
 			name:           "nil params returns new params with defaults",
 			params:         nil,
-			key:            "test",
+			key:            testText,
 			expectedLimit:  0,
 			expectedOffset: 0,
 		},
 		{
 			name:           "zero limit gets default page size",
-			params:         &filter.Params{Key: "test", Limit: 0},
-			key:            "test",
+			params:         &filter.Params{Key: testText, Limit: 0},
+			key:            testText,
 			expectedLimit:  filter.PageSize,
 			expectedOffset: 0,
 		},
 		{
 			name:           "limit exceeding max gets default page size",
-			params:         &filter.Params{Key: "test", Limit: filter.MaxRows + 1},
-			key:            "test",
+			params:         &filter.Params{Key: testText, Limit: filter.MaxRows + 1},
+			key:            testText,
 			expectedLimit:  filter.PageSize,
 			expectedOffset: 0,
 		},
 		{
 			name:           "negative offset becomes zero",
-			params:         &filter.Params{Key: "test", Limit: 50, Offset: -10},
-			key:            "test",
+			params:         &filter.Params{Key: testText, Limit: 50, Offset: -10},
+			key:            testText,
 			expectedLimit:  50,
 			expectedOffset: 0,
 		},
 		{
 			name:           "valid params unchanged",
-			params:         &filter.Params{Key: "test", Limit: 50, Offset: 100},
-			key:            "test",
+			params:         &filter.Params{Key: testText, Limit: 50, Offset: 100},
+			key:            testText,
 			expectedLimit:  50,
 			expectedOffset: 100,
 		},
@@ -171,8 +183,8 @@ func TestParams_WithOffset(t *testing.T) {
 
 func TestParams_CloneOrdering(t *testing.T) {
 	t.Parallel()
-	originalOrdering := &filter.Ordering{Column: "name", Asc: true}
-	newOrdering := &filter.Ordering{Column: "age", Asc: false}
+	originalOrdering := &filter.Ordering{Column: testNameKey, Asc: true}
+	newOrdering := &filter.Ordering{Column: testAge, Asc: false}
 
 	tests := []struct {
 		name        string
@@ -181,14 +193,14 @@ func TestParams_CloneOrdering(t *testing.T) {
 		expectNil   bool
 	}{
 		{
-			name:        "nil params returns nil",
+			name:        testNilParamsReturnsNil,
 			params:      nil,
 			newOrdering: newOrdering,
 			expectNil:   true,
 		},
 		{
 			name:        "clones with new ordering",
-			params:      &filter.Params{Key: "test", Orderings: filter.Orderings{originalOrdering}, Limit: 10, Offset: 5},
+			params:      &filter.Params{Key: testText, Orderings: filter.Orderings{originalOrdering}, Limit: 10, Offset: 5},
 			newOrdering: newOrdering,
 			expectNil:   false,
 		},
@@ -226,14 +238,14 @@ func TestParams_CloneLimit(t *testing.T) {
 		expectNil bool
 	}{
 		{
-			name:      "nil params returns nil",
+			name:      testNilParamsReturnsNil,
 			params:    nil,
 			newLimit:  50,
 			expectNil: true,
 		},
 		{
 			name:      "clones with new limit",
-			params:    &filter.Params{Key: "test", Limit: 10, Offset: 5},
+			params:    &filter.Params{Key: testText, Limit: 10, Offset: 5},
 			newLimit:  50,
 			expectNil: false,
 		},
@@ -270,12 +282,12 @@ func TestParams_HasNextPage(t *testing.T) {
 		count    int
 		expected bool
 	}{
-		{name: "nil params", params: nil, count: 100, expected: false},
+		{name: testNilParams, params: nil, count: 100, expected: false},
 		{name: "zero limit", params: &filter.Params{Limit: 0}, count: 100, expected: false},
 		{name: "count less than offset plus limit", params: &filter.Params{Limit: 10, Offset: 0}, count: 5, expected: false},
 		{name: "count equals offset plus limit", params: &filter.Params{Limit: 10, Offset: 0}, count: 10, expected: true},
 		{name: "count greater than offset plus limit", params: &filter.Params{Limit: 10, Offset: 0}, count: 15, expected: true},
-		{name: "with offset", params: &filter.Params{Limit: 10, Offset: 20}, count: 30, expected: true},
+		{name: testWithOffset, params: &filter.Params{Limit: 10, Offset: 20}, count: 30, expected: true},
 		{name: "with offset not enough", params: &filter.Params{Limit: 10, Offset: 20}, count: 25, expected: false},
 	}
 
@@ -299,17 +311,17 @@ func TestParams_NextPage(t *testing.T) {
 	}{
 		{
 			name:           "from zero offset with limit",
-			params:         &filter.Params{Key: "test", Limit: 10, Offset: 0},
+			params:         &filter.Params{Key: testText, Limit: 10, Offset: 0},
 			expectedOffset: 10,
 		},
 		{
 			name:           "from non-zero offset",
-			params:         &filter.Params{Key: "test", Limit: 10, Offset: 20},
+			params:         &filter.Params{Key: testText, Limit: 10, Offset: 20},
 			expectedOffset: 30,
 		},
 		{
-			name:           "zero limit uses page size",
-			params:         &filter.Params{Key: "test", Limit: 0, Offset: 0},
+			name:           testZeroLimitUsesPageSize,
+			params:         &filter.Params{Key: testText, Limit: 0, Offset: 0},
 			expectedOffset: filter.PageSize,
 		},
 	}
@@ -335,7 +347,7 @@ func TestParams_HasPreviousPage(t *testing.T) {
 		params   *filter.Params
 		expected bool
 	}{
-		{name: "nil params", params: nil, expected: false},
+		{name: testNilParams, params: nil, expected: false},
 		{name: "zero offset", params: &filter.Params{Offset: 0}, expected: false},
 		{name: "positive offset", params: &filter.Params{Offset: 10}, expected: true},
 	}
@@ -360,22 +372,22 @@ func TestParams_PreviousPage(t *testing.T) {
 	}{
 		{
 			name:           "from offset greater than limit",
-			params:         &filter.Params{Key: "test", Limit: 10, Offset: 20},
+			params:         &filter.Params{Key: testText, Limit: 10, Offset: 20},
 			expectedOffset: 10,
 		},
 		{
 			name:           "from offset less than limit",
-			params:         &filter.Params{Key: "test", Limit: 10, Offset: 5},
+			params:         &filter.Params{Key: testText, Limit: 10, Offset: 5},
 			expectedOffset: 0,
 		},
 		{
 			name:           "from zero offset",
-			params:         &filter.Params{Key: "test", Limit: 10, Offset: 0},
+			params:         &filter.Params{Key: testText, Limit: 10, Offset: 0},
 			expectedOffset: 0,
 		},
 		{
-			name:           "zero limit uses page size",
-			params:         &filter.Params{Key: "test", Limit: 0, Offset: 150},
+			name:           testZeroLimitUsesPageSize,
+			params:         &filter.Params{Key: testText, Limit: 0, Offset: 150},
 			expectedOffset: 50,
 		},
 	}
@@ -396,8 +408,8 @@ func TestParams_PreviousPage(t *testing.T) {
 
 func TestParams_GetOrdering(t *testing.T) {
 	t.Parallel()
-	o1 := &filter.Ordering{Column: "name", Asc: true}
-	o2 := &filter.Ordering{Column: "age", Asc: false}
+	o1 := &filter.Ordering{Column: testNameKey, Asc: true}
+	o2 := &filter.Ordering{Column: testAge, Asc: false}
 
 	p := &filter.Params{Orderings: filter.Orderings{o1, o2}}
 
@@ -406,9 +418,9 @@ func TestParams_GetOrdering(t *testing.T) {
 		col      string
 		expected *filter.Ordering
 	}{
-		{name: "find existing", col: "name", expected: o1},
-		{name: "find second", col: "age", expected: o2},
-		{name: "not found", col: "nonexistent", expected: nil},
+		{name: "find existing", col: testNameKey, expected: o1},
+		{name: "find second", col: testAge, expected: o2},
+		{name: "not found", col: testNonexistent, expected: nil},
 	}
 
 	for _, tt := range tests {
@@ -431,24 +443,24 @@ func TestParams_OrderByString(t *testing.T) {
 	}{
 		{
 			name:     "empty orderings",
-			params:   &filter.Params{Key: "test"},
+			params:   &filter.Params{Key: testText},
 			expected: "",
 		},
 		{
 			name:     "single ascending",
-			params:   &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: true}}},
+			params:   &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}}},
 			expected: `"name"`,
 		},
 		{
 			name:     "single descending",
-			params:   &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: false}}},
+			params:   &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: false}}},
 			expected: `"name" desc`,
 		},
 		{
 			name: "multiple orderings",
-			params: &filter.Params{Key: "test", Orderings: filter.Orderings{
-				{Column: "name", Asc: true},
-				{Column: "age", Asc: false},
+			params: &filter.Params{Key: testText, Orderings: filter.Orderings{
+				{Column: testNameKey, Asc: true},
+				{Column: testAge, Asc: false},
 			}},
 			expected: `"name", "age" desc`,
 		},
@@ -478,23 +490,23 @@ func TestParams_Filtered(t *testing.T) {
 	}{
 		{
 			name:             "wildcard allows all",
-			params:           &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "any", Asc: true}}},
-			key:              "test",
+			params:           &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: "any", Asc: true}}},
+			key:              testText,
 			available:        []string{"*"},
 			expectedOrderLen: 1,
 		},
 		{
 			name:             "filters to allowed columns",
-			params:           &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: true}, {Column: "invalid", Asc: false}}},
-			key:              "test",
-			available:        []string{"name", "age"},
+			params:           &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}, {Column: "invalid", Asc: false}}},
+			key:              testText,
+			available:        []string{testNameKey, testAge},
 			expectedOrderLen: 1,
 		},
 		{
 			name:             "empty orderings unchanged",
-			params:           &filter.Params{Key: "test"},
-			key:              "test",
-			available:        []string{"name"},
+			params:           &filter.Params{Key: testText},
+			key:              testText,
+			available:        []string{testNameKey},
 			expectedOrderLen: 0,
 		},
 	}
@@ -520,7 +532,7 @@ func TestParams_IsDefault(t *testing.T) {
 		{name: "all defaults", params: &filter.Params{}, expected: true},
 		{name: "has offset", params: &filter.Params{Offset: 10}, expected: false},
 		{name: "has limit", params: &filter.Params{Limit: 10}, expected: false},
-		{name: "has orderings", params: &filter.Params{Orderings: filter.Orderings{{Column: "name"}}}, expected: false},
+		{name: "has orderings", params: &filter.Params{Orderings: filter.Orderings{{Column: testNameKey}}}, expected: false},
 	}
 
 	for _, tt := range tests {
@@ -543,18 +555,18 @@ func TestParams_String(t *testing.T) {
 	}{
 		{
 			name:     "basic params",
-			params:   &filter.Params{Key: "test"},
-			contains: []string{"test"},
+			params:   &filter.Params{Key: testText},
+			contains: []string{testText},
 		},
 		{
 			name:     "with offset and limit",
-			params:   &filter.Params{Key: "test", Offset: 10, Limit: 20},
-			contains: []string{"test", "10/", "20"},
+			params:   &filter.Params{Key: testText, Offset: 10, Limit: 20},
+			contains: []string{testText, "10/", "20"},
 		},
 		{
-			name:     "with orderings",
-			params:   &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: true}}},
-			contains: []string{"test", "name"},
+			name:     testWithOrderings,
+			params:   &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}}},
+			contains: []string{testText, testNameKey},
 		},
 	}
 
@@ -581,44 +593,44 @@ func TestParams_ToQueryString(t *testing.T) {
 		excludes []string
 	}{
 		{
-			name:     "nil params",
+			name:     testNilParams,
 			params:   nil,
 			url:      mustParseURL("http://example.com"),
 			contains: []string{},
 		},
 		{
 			name:     "nil url",
-			params:   &filter.Params{Key: "test"},
+			params:   &filter.Params{Key: testText},
 			url:      nil,
 			contains: []string{},
 		},
 		{
-			name:     "with orderings",
-			params:   &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: true}}},
+			name:     testWithOrderings,
+			params:   &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}}},
 			url:      mustParseURL("http://example.com"),
 			contains: []string{"test.o=name"},
 		},
 		{
 			name:     "with descending ordering",
-			params:   &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name", Asc: false}}},
+			params:   &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey, Asc: false}}},
 			url:      mustParseURL("http://example.com"),
 			contains: []string{"test.o=name.d"},
 		},
 		{
 			name:     "with limit",
-			params:   &filter.Params{Key: "test", Limit: 50},
+			params:   &filter.Params{Key: testText, Limit: 50},
 			url:      mustParseURL("http://example.com"),
 			contains: []string{"test.l=50"},
 		},
 		{
-			name:     "with offset",
-			params:   &filter.Params{Key: "test", Offset: 100},
+			name:     testWithOffset,
+			params:   &filter.Params{Key: testText, Offset: 100},
 			url:      mustParseURL("http://example.com"),
 			contains: []string{"test.x=100"},
 		},
 		{
 			name:     "default limit 1000 excluded",
-			params:   &filter.Params{Key: "test", Limit: 1000},
+			params:   &filter.Params{Key: testText, Limit: 1000},
 			url:      mustParseURL("http://example.com"),
 			excludes: []string{"test.l="},
 		},

@@ -12,6 +12,8 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const createdColumn = "created"
+
 const (
 	migrationTable    = "migration"
 	migrationTableSQL = `create table if not exists "migration" (
@@ -31,7 +33,7 @@ create table migration (
 )
 
 func ListMigrations(ctx context.Context, s *database.Service, params *filter.Params, tx *sqlx.Tx, logger util.Logger) Migrations {
-	params = filter.ParamsWithDefaultOrdering(migrationTable, params, &filter.Ordering{Column: "created", Asc: false})
+	params = filter.ParamsWithDefaultOrdering(migrationTable, params, &filter.Ordering{Column: createdColumn, Asc: false})
 	var rows []*migrationRow
 	q := database.SQLSelect("*", migrationTable, "", params.OrderByString(), params.Limit, params.Offset, s.Type)
 	err := s.Select(ctx, &rows, q, tx, logger)
@@ -84,7 +86,7 @@ func removeMigrationByIdx(ctx context.Context, s *database.Service, idx int, tx 
 }
 
 func newMigration(ctx context.Context, s *database.Service, e *Migration, tx *sqlx.Tx, logger util.Logger) error {
-	q := database.SQLInsert("migration", []string{"idx", "title", "src", "created"}, 1, s.Type)
+	q := database.SQLInsert("migration", []string{"idx", "title", "src", createdColumn}, 1, s.Type)
 	return s.Insert(ctx, q, tx, logger, e.Idx, e.Title, e.Src, util.TimeCurrent())
 }
 

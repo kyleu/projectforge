@@ -11,6 +11,7 @@ import (
 	"projectforge.dev/projectforge/app/lib/metamodel/enum"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
 	"projectforge.dev/projectforge/app/lib/types"
+	"projectforge.dev/projectforge/app/project/export/files/gohelper"
 	"projectforge.dev/projectforge/app/project/export/files/helper"
 	"projectforge.dev/projectforge/app/project/export/golang"
 	"projectforge.dev/projectforge/app/util"
@@ -73,7 +74,7 @@ func modelTableCols(m *model.Model) (*golang.Block, error) {
 	} else {
 		ret.WF("\ttableQuoted   = fmt.Sprintf(\"%%%%q.%%%%q\", %q, table)", m.Schema)
 	}
-	cols := fmt.Sprintf("\tcolumns       = []string{%s}", util.StringJoin(m.Columns.NotDerived().SQLQuoted(), ", "))
+	cols := fmt.Sprintf("\tcolumns       = []string{%s}", gohelper.SQLColumns(m, m.Columns.NotDerived()))
 	if len(cols) > 160 {
 		cols += " //nolint:lll"
 	}

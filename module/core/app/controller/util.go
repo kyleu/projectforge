@@ -30,7 +30,7 @@ func FlashAndRedir(success bool, msg string, redir string, ps *cutil.PageState) 
 		currStr = util.StringJoin(curr, ";")
 	}
 	ps.Session[csession.WebFlashKey] = currStr
-	if err := csession.SaveSession(ps.W, ps.Session, ps.Logger); err != nil {
+	if err := csession.SaveSession(ps.W, ps.Secure, ps.Session, ps.Logger); err != nil {
 		return "", errors.Wrap(err, "unable to save flash session")
 	}
 
@@ -50,7 +50,7 @@ func ReturnToReferrer(msg string, dflt string, ps *cutil.PageState) (string, err
 	if ok {
 		refer, ok = referX.(string)
 		if ok {
-			_ = csession.RemoveFromSession(csession.ReferKey, ps.W, ps.Session, ps.Logger)
+			_ = csession.RemoveFromSession(csession.ReferKey, ps.W, ps.Secure, ps.Session, ps.Logger)
 		}
 	}
 	if refer == "" {

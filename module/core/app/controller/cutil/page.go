@@ -22,7 +22,10 @@ import (
 	"{{{ .Package }}}/assets"
 )
 
-const ({{{ if .HasModule "search" }}}
+const (
+	// $PF_SECTION_START(systempath)$.
+	SystemPath = "/"
+	// $PF_SECTION_END(systempath)$.{{{ if .HasModule "search" }}}
 	DefaultSearchPath  = "/search"{{{ end }}}
 	DefaultProfilePath = "/profile"
 	defaultIcon        = "app"
@@ -39,6 +42,7 @@ var (
 )
 
 type PageState struct {
+	Secure         bool              `json:"-"`
 	Action         string            `json:"action,omitzero"`
 	Title          string            `json:"title,omitzero"`
 	Description    string            `json:"description,omitzero"`
@@ -151,7 +155,7 @@ func (p *PageState) Clean(_ *http.Request, as *app.State) error {
 		p.RootIcon = defaultIcon
 	}
 	if p.RootPath == "" {
-		p.RootPath = "/"
+		p.RootPath = SystemPath
 	}
 	if p.RootTitle == "" {
 		p.RootTitle = defaultRootTitle

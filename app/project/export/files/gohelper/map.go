@@ -1,10 +1,6 @@
 package gohelper
 
 import (
-	"fmt"
-
-	"github.com/samber/lo"
-
 	"projectforge.dev/projectforge/app/lib/metamodel"
 	"projectforge.dev/projectforge/app/lib/metamodel/model"
 	"projectforge.dev/projectforge/app/project/export/golang"
@@ -14,10 +10,15 @@ import (
 func ToMap(m metamodel.StringProvider, cols model.Columns) *golang.Block {
 	ret := golang.NewBlock(m.PackageName()+"ToMap", "func")
 	ret.WF("func (%s *%s) ToMap() util.ValueMap {", m.FirstLetter(), m.Proper())
-	content := util.StringJoin(lo.Map(cols, func(col *model.Column, _ int) string {
-		return fmt.Sprintf(`%q: %s.%s`, col.Camel(), m.FirstLetter(), col.Proper())
-	}), ", ")
-	ret.W("\treturn util.ValueMap{" + content + "}")
+	ret.W("\treturn util.ValueMap{")
+	width := 0
+	for _, col := range cols {
+		width = max(width, len(fieldID(m, col)))
+	}
+	for _, col := range cols {
+		ret.WF("\t\t%s %s.%s,", util.StringPad(fieldID(m, col)+":", width+1), m.FirstLetter(), col.Proper())
+	}
+	ret.W("\t}")
 	ret.W("}")
 	return ret
 }
@@ -35,7 +36,7 @@ func FromMap(g *golang.File, m metamodel.StringProvider, cols model.Columns, arg
 	ret.W("\t\tvar err error")
 	ret.W("\t\tswitch k {")
 	for _, col := range pks {
-		ret.WF("\t\tcase %q:", col.CamelNoReplace())
+		ret.WF("\t\tcase %s:", fieldID(m, col))
 		ret.W("\t\t\tif setPK {")
 		if err := forMapCol(g, ret, 4, m, args, col); err != nil {
 			return nil, err
@@ -43,7 +44,7 @@ func FromMap(g *golang.File, m metamodel.StringProvider, cols model.Columns, arg
 		ret.W("\t\t\t}")
 	}
 	for _, col := range nonPKs {
-		ret.WF("\t\tcase %q:", col.CamelNoReplace())
+		ret.WF("\t\tcase %s:", fieldID(m, col))
 		if err := forMapCol(g, ret, 3, m, args, col); err != nil {
 			return nil, err
 		}
@@ -70,10 +71,11 @@ func ToOrderedMap(m metamodel.StringProvider, cols model.Columns) *golang.Block 
 	ret.W("\t\treturn nil")
 	ret.W("\t}")
 
-	content := util.StringJoin(lo.Map(cols, func(col *model.Column, _ int) string {
-		return fmt.Sprintf(`{K: %q, V: %s.%s}`, col.Camel(), m.FirstLetter(), col.Proper())
-	}), ", ")
-	ret.W("\tpairs := util.OrderedPairs[any]{" + content + "}")
+	ret.W("\tpairs := util.OrderedPairs[any]{")
+	for _, col := range cols {
+		ret.WF("\t\t{K: %s, V: %s.%s},", fieldID(m, col), m.FirstLetter(), col.Proper())
+	}
+	ret.W("\t}")
 	ret.W("\treturn util.NewOrderedMap(false, 4, pairs...)")
 	ret.W("}")
 	return ret

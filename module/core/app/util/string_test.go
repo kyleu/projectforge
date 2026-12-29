@@ -10,6 +10,22 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const (
+	testUpperID    = "ID"
+	testProper     = "proper"
+	testSnake      = "snake"
+	testCamel      = "camel"
+	testBigXMLBlob = "bigXMLBlob"
+	testNormalArgs = "normal args"
+	testFoo        = "foo"
+	equalSize      = "nothing to pad, size is equal to input len"
+	sampleRussian  = "привет"
+	smallerSize    = "nothing to pad, size is smaller than input len"
+	negativeSize   = "negative size, input is left intact"
+	testEmptyInput = "empty input"
+	sampleWide     = "界界界"
+)
+
 type StringTest struct {
 	TestValue string
 	Expected  string
@@ -19,11 +35,11 @@ type StringTest struct {
 func (t *StringTest) Test() error {
 	var res string
 	switch t.Type {
-	case "proper":
+	case testProper:
 		res = util.StringToProper(t.TestValue)
-	case "snake":
+	case testSnake:
 		res = util.StringToSnake(t.TestValue)
-	case "camel":
+	case testCamel:
 		res = util.StringToCamel(t.TestValue)
 	default:
 		res = util.StringToTitle(t.TestValue)
@@ -38,13 +54,13 @@ var titleTests = []*StringTest{
 	{TestValue: "SimpleProperCase", Expected: "Simple Proper Case"},
 	{TestValue: "CSVFilesAreCoolButTXTRules", Expected: "CSV Files Are Cool But TXT Rules"},
 	{TestValue: "MediaTypes", Expected: "Media Types"},
-	{TestValue: "ID", Expected: "ID"},
-	{TestValue: "Id", Expected: "ID"},
-	{TestValue: "id", Expected: "ID"},
-	{TestValue: "bigXMLBlob", Expected: "Big XML Blob"},
-	{TestValue: "bigXMLBlob", Expected: "BigXMLBlob", Type: "proper"},
-	{TestValue: "bigXMLBlob", Expected: "big_xml_blob", Type: "snake"},
-	{TestValue: "bigXMLBlob", Expected: "bigXMLBlob", Type: "camel"},
+	{TestValue: testUpperID, Expected: testUpperID},
+	{TestValue: "Id", Expected: testUpperID},
+	{TestValue: testIDKey, Expected: testUpperID},
+	{TestValue: testBigXMLBlob, Expected: "Big XML Blob"},
+	{TestValue: testBigXMLBlob, Expected: "BigXMLBlob", Type: testProper},
+	{TestValue: testBigXMLBlob, Expected: "big_xml_blob", Type: testSnake},
+	{TestValue: testBigXMLBlob, Expected: testBigXMLBlob, Type: testCamel},
 	// {TestValue: "bigBlobXMLs", Expected: "big_blob_xmls", Type: "snake"},
 	// {TestValue: "SetOfIDs", Expected: "Set of IDs"},
 	// {TestValue: "Set Of IDs", Expected: "set_of_ids", Type: "snake"},
@@ -104,11 +120,11 @@ func TestPadRight(t *testing.T) {
 		Args     StringArgs
 		Expected string
 	}{
-		{Name: "normal args", Args: StringArgs{Input: "foo", Size: 5, Chr: '界'}, Expected: "foo界界"},
-		{Name: "nothing to pad, size is equal to input len", Args: StringArgs{Input: "привет", Size: 6, Chr: '界'}, Expected: "привет"},
-		{Name: "nothing to pad, size is smaller than input len", Args: StringArgs{Input: "привет", Size: 4, Chr: '界'}, Expected: "привет"},
-		{Name: "negative size, input is left intact", Args: StringArgs{Input: "привет", Size: -10, Chr: '界'}, Expected: "привет"},
-		{Name: "empty input", Args: StringArgs{Input: "", Size: 3, Chr: '界'}, Expected: "界界界"},
+		{Name: testNormalArgs, Args: StringArgs{Input: testFoo, Size: 5, Chr: '界'}, Expected: "foo界界"},
+		{Name: equalSize, Args: StringArgs{Input: sampleRussian, Size: 6, Chr: '界'}, Expected: sampleRussian},
+		{Name: smallerSize, Args: StringArgs{Input: sampleRussian, Size: 4, Chr: '界'}, Expected: sampleRussian},
+		{Name: negativeSize, Args: StringArgs{Input: sampleRussian, Size: -10, Chr: '界'}, Expected: sampleRussian},
+		{Name: testEmptyInput, Args: StringArgs{Input: "", Size: 3, Chr: '界'}, Expected: sampleWide},
 	}
 	for _, tCase := range cases {
 		c := tCase
@@ -129,11 +145,11 @@ func TestPadLeft(t *testing.T) {
 		Args     StringArgs
 		Expected string
 	}{
-		{Name: "normal args", Args: StringArgs{Input: "foo", Size: 5, Chr: '界'}, Expected: "界界foo"},
-		{Name: "nothing to pad, size is equal to input len", Args: StringArgs{Input: "привет", Size: 6, Chr: '界'}, Expected: "привет"},
-		{Name: "nothing to pad, size is smaller than input len", Args: StringArgs{Input: "привет", Size: 4, Chr: '界'}, Expected: "привет"},
-		{Name: "negative size, input is left intact", Args: StringArgs{Input: "привет", Size: -10, Chr: '界'}, Expected: "привет"},
-		{Name: "empty input", Args: StringArgs{Input: "", Size: 3, Chr: '界'}, Expected: "界界界"},
+		{Name: testNormalArgs, Args: StringArgs{Input: testFoo, Size: 5, Chr: '界'}, Expected: "界界foo"},
+		{Name: equalSize, Args: StringArgs{Input: sampleRussian, Size: 6, Chr: '界'}, Expected: sampleRussian},
+		{Name: smallerSize, Args: StringArgs{Input: sampleRussian, Size: 4, Chr: '界'}, Expected: sampleRussian},
+		{Name: negativeSize, Args: StringArgs{Input: sampleRussian, Size: -10, Chr: '界'}, Expected: sampleRussian},
+		{Name: testEmptyInput, Args: StringArgs{Input: "", Size: 3, Chr: '界'}, Expected: sampleWide},
 	}
 	for _, tCase := range cases {
 		c := tCase

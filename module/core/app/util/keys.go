@@ -26,6 +26,15 @@ const (
 	KeyXML  = "xml"
 	KeyYAML = "yaml"
 
+	KeyBool       = "bool"
+	KeyFloat      = "float"
+	KeyInt        = "int"
+	KeyMap        = "map"
+	KeyString     = "string"
+	KeyStringList = "[]string"
+	KeyTimestamp  = "timestamp"
+	KeyUUID       = "uuid"
+
 	ExtJSON     = ".json"
 	ExtMarkdown = ".md"{{{ .DatabaseKeys }}}
 	// $PF_SECTION_START(keys)$

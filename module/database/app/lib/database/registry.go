@@ -23,10 +23,16 @@ func register(s *Service, logger util.Logger) {
 }
 
 func unregister(s *Service) {
-	delete(serviceRegistry, s.Key)
+	serviceRegistryMu.Lock()
+	defer serviceRegistryMu.Unlock()
+	if serviceRegistry[s.Key] == s {
+		delete(serviceRegistry, s.Key)
+	}
 }
 
 func RegistryGet(key string) (*Service, error) {
+	serviceRegistryMu.Lock()
+	defer serviceRegistryMu.Unlock()
 	ret, ok := serviceRegistry[key]
 	if !ok {
 		return nil, errors.Errorf("no database registered with key [%s]", key)
@@ -35,5 +41,7 @@ func RegistryGet(key string) (*Service, error) {
 }
 
 func RegistryKeys() []string {
+	serviceRegistryMu.Lock()
+	defer serviceRegistryMu.Unlock()
 	return util.MapKeysSorted(serviceRegistry)
 }

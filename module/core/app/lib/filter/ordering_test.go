@@ -6,6 +6,11 @@ import (
 	"{{{ .Package }}}/app/lib/filter"
 )
 
+const (
+	testCreatedAt   = "created_at"
+	testNonexistent = "nonexistent"
+)
+
 func TestOrdering_String(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -13,8 +18,8 @@ func TestOrdering_String(t *testing.T) {
 		ordering filter.Ordering
 		expected string
 	}{
-		{name: "ascending", ordering: filter.Ordering{Column: "name", Asc: true}, expected: "name"},
-		{name: "descending", ordering: filter.Ordering{Column: "name", Asc: false}, expected: "name:desc"},
+		{name: "ascending", ordering: filter.Ordering{Column: testNameKey, Asc: true}, expected: testNameKey},
+		{name: "descending", ordering: filter.Ordering{Column: testNameKey, Asc: false}, expected: "name:desc"},
 		{name: "empty column ascending", ordering: filter.Ordering{Column: "", Asc: true}, expected: ""},
 		{name: "empty column descending", ordering: filter.Ordering{Column: "", Asc: false}, expected: ":desc"},
 	}
@@ -32,9 +37,9 @@ func TestOrdering_String(t *testing.T) {
 
 func TestOrderings_Get(t *testing.T) {
 	t.Parallel()
-	o1 := &filter.Ordering{Column: "name", Asc: true}
-	o2 := &filter.Ordering{Column: "age", Asc: false}
-	o3 := &filter.Ordering{Column: "created_at", Asc: true}
+	o1 := &filter.Ordering{Column: testNameKey, Asc: true}
+	o2 := &filter.Ordering{Column: testAge, Asc: false}
+	o3 := &filter.Ordering{Column: testCreatedAt, Asc: true}
 
 	orderings := filter.Orderings{o1, o2, o3}
 
@@ -43,10 +48,10 @@ func TestOrderings_Get(t *testing.T) {
 		key      string
 		expected *filter.Ordering
 	}{
-		{name: "find existing column", key: "name", expected: o1},
-		{name: "find another existing column", key: "age", expected: o2},
-		{name: "find third column", key: "created_at", expected: o3},
-		{name: "column not found", key: "nonexistent", expected: nil},
+		{name: "find existing column", key: testNameKey, expected: o1},
+		{name: "find another existing column", key: testAge, expected: o2},
+		{name: "find third column", key: testCreatedAt, expected: o3},
+		{name: "column not found", key: testNonexistent, expected: nil},
 	}
 
 	for _, tt := range tests {

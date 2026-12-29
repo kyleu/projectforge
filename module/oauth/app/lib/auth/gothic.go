@@ -20,7 +20,7 @@ func BeginAuthHandler(prv *Provider, w http.ResponseWriter, r *http.Request, web
 	}
 	refer := r.URL.Query().Get("refer")
 	if refer != "" && refer != defaultProfilePath {
-		_ = csession.StoreInSession(csession.ReferKey, refer, w, websess, logger)
+		_ = csession.StoreInSession(csession.ReferKey, refer, w, r.TLS != nil, websess, logger)
 	}
 	return u, nil
 }
@@ -34,7 +34,7 @@ func CompleteUserAuth(
 	}
 
 	defer func() {
-		_ = removeProviderData(w, websess, logger)
+		_ = removeProviderData(w, r.TLS != nil, websess, logger)
 	}()
 
 	g, err := gothFor(r, prv)
@@ -54,7 +54,7 @@ func CompleteUserAuth(
 
 	u, err := g.FetchUser(sess)
 	if err == nil {
-		return addToSession(u.Provider, u.Name, u.Email, u.AvatarURL, u.AccessToken, w, websess, logger)
+		return addToSession(u.Provider, u.Name, u.Email, u.AvatarURL, u.AccessToken, w, r.TLS != nil, websess, logger)
 	}
 
 	_, err = sess.Authorize(g, r.URL.Query())
@@ -62,7 +62,7 @@ func CompleteUserAuth(
 		return "", nil, nil, err
 	}
 
-	err = csession.StoreInSession(prv.ID, sess.Marshal(), w, websess, logger)
+	err = csession.StoreInSession(prv.ID, sess.Marshal(), w, r.TLS != nil, websess, logger)
 	if err != nil {
 		return "", nil, nil, err
 	}
@@ -72,7 +72,7 @@ func CompleteUserAuth(
 		return "", nil, nil, err
 	}
 
-	return addToSession(gu.Provider, gu.Name, gu.Email, gu.AvatarURL, gu.AccessToken, w, websess, logger)
+	return addToSession(gu.Provider, gu.Name, gu.Email, gu.AvatarURL, gu.AccessToken, w, r.TLS != nil, websess, logger)
 }
 
 func gothFor(r *http.Request, prv *Provider) (goth.Provider, error) {
@@ -103,5 +103,5 @@ func gothFor(r *http.Request, prv *Provider) (goth.Provider, error) {
 func Logout(w http.ResponseWriter, r *http.Request, websess util.ValueMap, logger util.Logger, prvKeys ...string) error {
 	a := getCurrentAuths(websess)
 	n := a.Purge(prvKeys...)
-	return setCurrentAuths(n, w, websess, logger)
+	return setCurrentAuths(n, w, r.TLS != nil, websess, logger)
 }

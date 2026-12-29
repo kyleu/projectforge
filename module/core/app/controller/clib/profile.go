@@ -36,7 +36,7 @@ func profileAction(r *http.Request, as *app.State, ps *cutil.PageState) (string,
 		return "", errors.Wrap(err, "can't load providers")
 	}{{{ end }}}
 
-	redir := "/"
+	redir := cutil.SystemPath
 	ref := r.Header.Get("Referer")
 	if ref != "" {
 		u, err := url.Parse(ref)
@@ -72,7 +72,7 @@ func ProfileSave(w http.ResponseWriter, r *http.Request) {
 			n.ID = ps.Profile.ID
 		}{{{ end }}}
 
-		err = csession.SaveProfile(n, w, ps.Session, ps.Logger)
+		err = csession.SaveProfile(n, w, ps.Secure, ps.Session, ps.Logger)
 		if err != nil {
 			return "", err
 		}{{{ if .HasUser }}}

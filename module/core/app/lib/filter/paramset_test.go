@@ -8,6 +8,11 @@ import (
 	"{{{ .Package }}}/app/lib/log"
 )
 
+const (
+	testOne = "one"
+	testTwo = "two"
+)
+
 func TestParamSet_Get(t *testing.T) {
 	t.Parallel()
 	logger, _ := log.CreateTestLogger()
@@ -23,19 +28,19 @@ func TestParamSet_Get(t *testing.T) {
 		{
 			name:        "key not in set returns new params",
 			set:         filter.ParamSet{},
-			key:         "test",
+			key:         testText,
 			allowed:     nil,
-			expectKey:   "test",
+			expectKey:   testText,
 			expectEmpty: true,
 		},
 		{
 			name: "key exists returns filtered params",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Limit: 50, Orderings: filter.Orderings{{Column: "name", Asc: true}}},
+				testText: &filter.Params{Key: testText, Limit: 50, Orderings: filter.Orderings{{Column: testNameKey, Asc: true}}},
 			},
-			key:         "test",
-			allowed:     []string{"name"},
-			expectKey:   "test",
+			key:         testText,
+			allowed:     []string{testNameKey},
+			expectKey:   testText,
 			expectEmpty: false,
 		},
 	}
@@ -54,7 +59,7 @@ func TestParamSet_Get(t *testing.T) {
 func TestParamSet_Sanitized(t *testing.T) {
 	t.Parallel()
 	logger, _ := log.CreateTestLogger()
-	defaultOrdering := &filter.Ordering{Column: "id", Asc: true}
+	defaultOrdering := &filter.Ordering{Column: testIDKey, Asc: true}
 
 	tests := []struct {
 		name             string
@@ -66,17 +71,17 @@ func TestParamSet_Sanitized(t *testing.T) {
 		{
 			name:             "key not in set returns sanitized with defaults",
 			set:              filter.ParamSet{},
-			key:              "test",
-			expectKey:        "test",
+			key:              testText,
+			expectKey:        testText,
 			expectHasDefault: true,
 		},
 		{
 			name: "key exists returns sanitized params",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Limit: 50},
+				testText: &filter.Params{Key: testText, Limit: 50},
 			},
-			key:              "test",
-			expectKey:        "test",
+			key:              testText,
+			expectKey:        testText,
 			expectHasDefault: true,
 		},
 	}
@@ -106,39 +111,39 @@ func TestParamSet_Specifies(t *testing.T) {
 		{
 			name:     "key not in set",
 			set:      filter.ParamSet{},
-			key:      "test",
+			key:      testText,
 			expected: false,
 		},
 		{
 			name: "key exists with defaults",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test"},
+				testText: &filter.Params{Key: testText},
 			},
-			key:      "test",
+			key:      testText,
 			expected: false,
 		},
 		{
 			name: "key exists with non-default limit",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Limit: 50},
+				testText: &filter.Params{Key: testText, Limit: 50},
 			},
-			key:      "test",
+			key:      testText,
 			expected: true,
 		},
 		{
 			name: "key exists with non-default offset",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Offset: 10},
+				testText: &filter.Params{Key: testText, Offset: 10},
 			},
-			key:      "test",
+			key:      testText,
 			expected: true,
 		},
 		{
 			name: "key exists with orderings",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Orderings: filter.Orderings{{Column: "name"}}},
+				testText: &filter.Params{Key: testText, Orderings: filter.Orderings{{Column: testNameKey}}},
 			},
-			key:      "test",
+			key:      testText,
 			expected: true,
 		},
 	}
@@ -169,17 +174,17 @@ func TestParamSet_String(t *testing.T) {
 		{
 			name: "single entry",
 			set: filter.ParamSet{
-				"test": &filter.Params{Key: "test", Limit: 50},
+				testText: &filter.Params{Key: testText, Limit: 50},
 			},
-			contains: []string{"test"},
+			contains: []string{testText},
 		},
 		{
 			name: "multiple entries",
 			set: filter.ParamSet{
-				"one": &filter.Params{Key: "one"},
-				"two": &filter.Params{Key: "two"},
+				testOne: &filter.Params{Key: testOne},
+				testTwo: &filter.Params{Key: testTwo},
 			},
-			contains: []string{"one", "two"},
+			contains: []string{testOne, testTwo},
 		},
 	}
 

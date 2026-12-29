@@ -9,6 +9,8 @@ import (
 	"{{{ .Package }}}/app/util"
 )
 
+const testAlice = "alice"
+
 const pageTitle = "Hello"
 
 func TestPageStateTitleAndData(t *testing.T) {
@@ -51,7 +53,7 @@ func TestPageStateAddIcon(t *testing.T) {
 
 func TestPageStateClassDecl(t *testing.T) {
 	t.Parallel()
-	ps := &cutil.PageState{Icons: []string{"icon"}, Profile: &user.Profile{Mode: "dark"}}
+	ps := &cutil.PageState{Icons: []string{"icon"}, Profile: &user.Profile{Mode: testDark}}
 	ps.Browser = "firefox"
 	ps.OS = "linux"
 	ps.Platform = "desktop"
@@ -97,8 +99,8 @@ func TestPageStateAddHeaderScript(t *testing.T) {
 
 func TestPageStateUsername(t *testing.T) {
 	t.Parallel()
-	ps := &cutil.PageState{Profile: &user.Profile{Name: "alice"}}
-	if got := ps.Username(); got != "alice" {
+	ps := &cutil.PageState{Profile: &user.Profile{Name: testAlice}}
+	if got := ps.Username(); got != testAlice {
 		t.Fatalf("Username was [%v]", got)
 	}
 }

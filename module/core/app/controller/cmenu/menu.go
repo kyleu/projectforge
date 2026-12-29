@@ -15,7 +15,7 @@ import (
 func MenuFor(
 	ctx context.Context, as *app.State, isAuthed bool, isAdmin bool, profile *user.Profile, params filter.ParamSet, logger util.Logger,
 ) (menu.Items, any, error) {
-	ctx, sp, _ := telemetry.StartSpan(ctx, "menu", logger)
+	{{{ if or (.HasModule "graphql") (.HasModule "sandbox") }}}ctx{{{ else }}}_{{{ end }}}, sp, _ := telemetry.StartSpan(ctx, "menu", logger)
 	defer sp.Complete()
 	var ret menu.Items
 	var data any
