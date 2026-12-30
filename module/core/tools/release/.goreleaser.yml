@@ -3,10 +3,10 @@ version: 2
 
 project_name: {{{ .Key }}}
 
-before:
+{{{ if .HasModule "wasmclient" }}}before:
   hooks:
     - ./bin/build/wasmclient.sh
-{{{ if .HasSlack }}}
+{{{ end }}}{{{ if .HasSlack }}}
 announce:
   slack:
     enabled: true

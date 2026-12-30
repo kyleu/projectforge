@@ -3,9 +3,6 @@ version: 2
 
 project_name: projectforge
 
-before:
-  hooks:
-    - ./bin/build/wasmclient.sh
 
 archives:
   - formats: ["zip"]
