@@ -150,7 +150,7 @@ func (s *Schema) AddMetadata(k string, v any) {
 func (s *Schema) GetMetadata() util.ValueMap {
 	ret := make(util.ValueMap, len(s.Unknown))
 	for k, v := range s.Unknown {
-		key := util.Choose(strings.HasPrefix(k, "x-"), k[2:], k)
+		key := strings.TrimPrefix(k, "x-")
 		ret[key] = util.FromJSONAnyOK(v)
 	}
 	return ret

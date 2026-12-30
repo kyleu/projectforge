@@ -16,7 +16,7 @@ type Data struct {
 	DataObject
 	DataApplicators
 	Examples []any                     `json:"examples,omitempty"` // array of example values that validate against the schema
-	Unknown  map[string]jsontext.Value `json:",unknown"`           // extra fields, usually metadata
+	Unknown  map[string]jsontext.Value `json:",embed"`             // extra fields, usually metadata
 }
 
 func (d Data) IsEmpty() bool {

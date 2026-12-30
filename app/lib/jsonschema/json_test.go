@@ -49,6 +49,21 @@ func TestSchemaJSONSimpleObject(t *testing.T) {
 	}
 }
 
+func TestSchemaJSONMetadata(t *testing.T) {
+	t.Parallel()
+	const input = `{"type":"string","a":true,"x-label":"name"}`
+	s, err := util.FromJSONObj[*jsonschema.Schema]([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if md := s.GetMetadata(); md["label"] != "name" || md["a"] != true {
+		t.Fatalf("unexpected metadata: %v", md)
+	}
+	if got := util.ToJSONCompact(s); got != input {
+		t.Fatalf("schema round trip = %s, want %s", got, input)
+	}
+}
+
 func TestSchemaJSONArray(t *testing.T) {
 	t.Parallel()
 	s, err := util.FromJSONObj[*jsonschema.Schema]([]byte("\n[]\n"))
