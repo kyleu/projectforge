@@ -11,6 +11,8 @@ import (
 	"projectforge.dev/projectforge/app/controller/cutil"
 )
 
+const testIDKey = "id"
+
 func newRequest(method string, target string, body io.Reader) *http.Request {
 	return httptest.NewRequestWithContext(context.Background(), method, target, body)
 }
@@ -61,7 +63,7 @@ func TestParseFormHTTPFallback(t *testing.T) {
 
 func TestCleanID(t *testing.T) {
 	t.Parallel()
-	if got := cutil.CleanID("key", "id"); got != "id" {
+	if got := cutil.CleanID("key", "id"); got != testIDKey {
 		t.Fatalf("CleanID returned [%v]", got)
 	}
 	if got := cutil.CleanID("key", ""); !strings.HasPrefix(got, "key-") {

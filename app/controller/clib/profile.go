@@ -29,7 +29,7 @@ func profileAction(r *http.Request, as *app.State, ps *cutil.PageState) (string,
 	ps.SetTitleAndData("Profile", ps.Profile)
 	thm := as.Themes.Get(ps.Profile.Theme, ps.Logger)
 
-	redir := "/"
+	redir := cutil.SystemPath
 	ref := r.Header.Get("Referer")
 	if ref != "" {
 		u, err := url.Parse(ref)
@@ -60,7 +60,7 @@ func ProfileSave(w http.ResponseWriter, r *http.Request) {
 			n.Theme = ""
 		}
 
-		err = csession.SaveProfile(n, w, ps.Session, ps.Logger)
+		err = csession.SaveProfile(n, w, ps.Secure, ps.Session, ps.Logger)
 		if err != nil {
 			return "", err
 		}

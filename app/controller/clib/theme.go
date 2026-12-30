@@ -91,7 +91,7 @@ func ThemeSave(w http.ResponseWriter, r *http.Request) {
 		}
 
 		ps.Profile.Theme = newKey
-		err = csession.SaveProfile(ps.Profile, w, ps.Session, ps.Logger)
+		err = csession.SaveProfile(ps.Profile, w, ps.Secure, ps.Session, ps.Logger)
 		if err != nil {
 			return "", err
 		}

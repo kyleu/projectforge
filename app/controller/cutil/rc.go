@@ -13,6 +13,8 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const actionKey = "action"
+
 func RequestCtxToMap(r *http.Request, as *app.State, ps *PageState) util.ValueMap {
 	req := util.ValueMap{
 		"url": ps.URI.String(), "protocol": ps.URI.Scheme,
@@ -21,12 +23,12 @@ func RequestCtxToMap(r *http.Request, as *app.State, ps *PageState) util.ValueMa
 	}
 	hasHelp := as.Services != nil && as.Services.Help != nil && as.Services.Help.Contains(ps.Action)
 	action := util.ValueMap{
-		"action": ps.Action, "admin": ps.Admin, "authed": ps.Authed,
+		actionKey: ps.Action, "admin": ps.Admin, "authed": ps.Authed,
 		"redirect": ps.ForceRedirect, "flashes": ps.Flashes, "breadcrumbs": ps.Breadcrumbs,
 		"browser": ps.Browser, "browserVersion": ps.BrowserVersion, "os": ps.OS, "osVersion": ps.OSVersion, "platform": ps.Platform, "transport": ps.Transport,
 		"description": ps.Description, "title": ps.Title, "started": ps.Started, "help": hasHelp,
 	}
-	ret := util.ValueMap{"action": action, "data": ps.Data, "request": req}
+	ret := util.ValueMap{actionKey: action, "data": ps.Data, "request": req}
 	return ret
 }
 

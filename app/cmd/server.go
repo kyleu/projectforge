@@ -61,7 +61,9 @@ func loadServer(ctx context.Context, flags *Flags, logger util.Logger) (*app.Sta
 	if err != nil {
 		return nil, nil, logger, err
 	}
+	// $PF_SECTION_START(approutes)$
 	r, err := routes.AppRoutes(st, logger)
+	// $PF_SECTION_END(approutes)$
 	if err != nil {
 		return nil, nil, logger, err
 	}

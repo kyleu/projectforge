@@ -12,11 +12,19 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testProfile = "profile"
+	bobJSON     = "{\"name\":\"Bob\"}"
+)
+
 const testCookieValue = "value"
 
 func TestNewCookie(t *testing.T) {
 	t.Parallel()
-	c := csession.NewCookie(testCookieValue)
+	c := csession.NewCookie(testCookieValue, true)
+	if !c.Secure {
+		t.Fatal("cookie security must match the transport")
+	}
 	if c.Name != util.AppKey {
 		t.Fatalf("cookie name was [%v]", c.Name)
 	}
@@ -57,16 +65,16 @@ func TestGetFromSession(t *testing.T) {
 func TestSaveProfileDefaultRemoves(t *testing.T) {
 	t.Parallel()
 	rr := httptest.NewRecorder()
-	sess := util.ValueMap{"profile": "{\"name\":\"Bob\"}"}
+	sess := util.ValueMap{testProfile: bobJSON}
 
-	if err := csession.SaveProfile(user.DefaultProfile.Clone(), rr, sess, zap.NewNop().Sugar()); err != nil {
+	if err := csession.SaveProfile(user.DefaultProfile.Clone(), rr, false, sess, zap.NewNop().Sugar()); err != nil {
 		t.Fatalf("SaveProfile returned error: %v", err)
 	}
-	if _, ok := sess["profile"]; ok {
+	if _, ok := sess[testProfile]; ok {
 		t.Fatalf("expected profile to be removed")
 	}
-	if len(rr.Result().Cookies()) == 0 {
-		t.Fatalf("expected session cookie to be set")
+	if cookies := rr.Result().Cookies(); len(cookies) == 0 || cookies[0].Secure {
+		t.Fatalf("expected a local HTTP session cookie")
 	}
 }
 
@@ -76,28 +84,28 @@ func TestSaveProfileCustomStores(t *testing.T) {
 	sess := util.ValueMap{}
 
 	prof := &user.Profile{Name: "Alice", Mode: "dark"}
-	if err := csession.SaveProfile(prof, rr, sess, zap.NewNop().Sugar()); err != nil {
+	if err := csession.SaveProfile(prof, rr, true, sess, zap.NewNop().Sugar()); err != nil {
 		t.Fatalf("SaveProfile returned error: %v", err)
 	}
-	if got, ok := sess["profile"]; !ok {
+	if got, ok := sess[testProfile]; !ok {
 		t.Fatalf("expected profile to be stored")
 	} else if got != util.ToJSON(prof) {
 		t.Fatalf("profile stored as [%v]", got)
 	}
-	if len(rr.Result().Cookies()) == 0 {
-		t.Fatalf("expected session cookie to be set")
+	if cookies := rr.Result().Cookies(); len(cookies) == 0 || !cookies[0].Secure {
+		t.Fatalf("expected a secure HTTPS session cookie")
 	}
 }
 
 func TestSaveProfileNilRemoves(t *testing.T) {
 	t.Parallel()
 	rr := httptest.NewRecorder()
-	sess := util.ValueMap{"profile": "{\"name\":\"Bob\"}"}
+	sess := util.ValueMap{testProfile: bobJSON}
 
-	if err := csession.SaveProfile(nil, rr, sess, zap.NewNop().Sugar()); err != nil {
+	if err := csession.SaveProfile(nil, rr, false, sess, zap.NewNop().Sugar()); err != nil {
 		t.Fatalf("SaveProfile returned error: %v", err)
 	}
-	if _, ok := sess["profile"]; ok {
+	if _, ok := sess[testProfile]; ok {
 		t.Fatalf("expected profile to be removed")
 	}
 }
