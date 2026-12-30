@@ -73,3 +73,54 @@ To add custom icons to your Project Forge application:
 4. **Set Icon Keys**: Assign unique identifiers to your icons
 5. **Optimize**: The system automatically optimizes SVGs for web use
 6. **Reference**: Use the new icons with the `SVGRef` helpers
+
+## Application artwork
+
+By default, a refresh reads `client/src/svg/<icon>.svg`, where `icon` is the project's
+top-level library key. Exported artwork inherits the dark theme's navigation background
+as its default fill. Explicit fills, strokes, gradients and styles remain in effect.
+
+For a custom mark, edit **Metadata** in the project editor or merge these fields into
+the existing `info` object in `.projectforge/project.json`.
+
+```json
+{
+  "info": {
+    "iconSource": "assets/logo.svg",
+    "iconOriginalColors": true
+  }
+}
+```
+
+- `iconSource` accepts a project-relative path to a trusted, self-contained SVG. Keep
+  images and styles inline. Project Forge renders a temporary copy, so relative external
+  files won't be available. A square viewBox works best.
+- `iconOriginalColors` skips theme coloring for either source. It defaults to false.
+  A browser can still recolor its own copy at runtime.
+- The source takes precedence over `icon`. The SVG page and library builds derive
+  `svg-app` directly from the standalone SVG. An existing `client/src/svg/app.svg` stays
+  untouched and is ignored while the override is set. Clear the source to select
+  a library icon again.
+- When `assets/logo.svg` itself is the source, even a web or full refresh leaves it
+  unchanged. With a different source, a web refresh generates `assets/logo.svg`.
+
+### Refresh targets
+
+From the project root, run one command below or use the matching button on the project's
+**SVG** page. Install Inkscape (`inkscape`) for rasterization and ImageMagick 7 (`magick`)
+for web and desktop conversions.
+
+| Command | Files updated |
+| --- | --- |
+| `projectforge svg` | Only the Go library in `app/util/svg.go` |
+| `projectforge svg mode=refresh target=web` | Web logo SVG and PNG, favicon PNG and ICO in `assets` |
+| `projectforge svg mode=refresh target=desktop` | macOS, Windows and Linux assets in `tools/desktop/template` |
+| `projectforge svg mode=refresh target=ios` | PNGs in the iOS AppIcon asset catalog |
+| `projectforge svg mode=refresh target=android` | Launcher PNGs in Android mipmap directories |
+| `projectforge svg mode=refresh` | Web, all enabled platforms and the library, including `app.svg` for library sources |
+
+An explicit platform requires its build flag (`build.desktop`, `build.iOS`, or
+`build.android`). The full refresh also accepts `target=all`. A single target
+leaves the library and every other target alone. Use **Desktop only** to keep a
+custom browser favicon intact. Conversion errors stop the refresh before any
+outputs are published and give the CLI a nonzero exit status.

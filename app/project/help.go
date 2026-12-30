@@ -15,7 +15,8 @@ var Helpers = func() map[string][]string {
 	// project
 	add("key", "The key of your project, lowercase letters only")
 	add("name", "The project name is displayed in many places")
-	add("icon", "The key of the SVG image used for your project's favicon and app icon")
+	add("icon", "SVG library key used for application artwork unless an app icon source is set")
+	add("iconSource", "Optional project-relative SVG path, such as assets/logo.svg. Overrides the icon key for application artwork.")
 	add("exec", "Your application's executable name, defaults to key")
 	add("version", "Semantic version of the project")
 	add("package", "Full Golang package, like github.com/org/key")

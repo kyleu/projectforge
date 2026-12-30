@@ -139,7 +139,21 @@ zip -r "projectforge_${TGT}_darwin_all_desktop.zip" "./Project Forge.app"
 
 # linux
 echo "building Linux zip..."
-zip "projectforge_${TGT}_linux_amd64_desktop.zip" "./projectforge"
+linux_files=("./projectforge")
+if [[ -f template/linux/icon.png ]]; then
+  cp template/linux/icon.png "./projectforge.png"
+  cat > "./projectforge.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Project Forge
+Exec=projectforge
+Icon=projectforge
+Terminal=false
+Categories=Utility;
+EOF
+  linux_files+=("./projectforge.png" "./projectforge.desktop")
+fi
+zip "projectforge_${TGT}_linux_amd64_desktop.zip" "${linux_files[@]}"
 
 #windows
 echo "building Windows zip..."

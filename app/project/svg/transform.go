@@ -17,7 +17,7 @@ func Transform(tgt string, b []byte, url string) (*SVG, error) {
 	if err := xml.Unmarshal(b, x); err != nil {
 		return nil, errors.Wrapf(err, "unable to parse XML from [%s]", c)
 	}
-	if x.XMLName.Local != "svg" {
+	if x.XMLName.Local != svgElement {
 		return nil, errors.New("root element must be [svg]")
 	}
 	vb := getAttr(x.Attrs, "viewBox")

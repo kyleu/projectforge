@@ -30,7 +30,7 @@ func getAttr(attrs []xml.Attr, k string) string {
 	return ""
 }
 
-func cleanMarkup(orig string, color string) (string, string) {
+func cleanMarkup(orig string) string {
 	for strings.Contains(orig, "<!--") {
 		startIdx := strings.Index(orig, "<!--")
 		endIdx := strings.Index(orig, "-->")
@@ -39,9 +39,5 @@ func cleanMarkup(orig string, color string) (string, string) {
 		}
 		orig = strings.TrimPrefix(orig[:startIdx]+orig[endIdx+3:], util.StringDetectLinebreak(orig))
 	}
-	origColored := orig
-	if color != "" {
-		origColored = strings.ReplaceAll(orig, "<path ", "<path fill=\""+color+"\" ")
-	}
-	return orig, origColored
+	return orig
 }

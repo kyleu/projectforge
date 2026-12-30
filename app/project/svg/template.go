@@ -34,9 +34,13 @@ func template(svgs SVGs, linebreak string) string {
 	w("package util")
 	w("")
 	w("var SVGLibrary = map[string]string{")
-	msg := "\t%-" + fmt.Sprintf("%d", maxKeyLength+3) + "s `%s`,"
+	msg := "\t%-" + fmt.Sprintf("%d", maxKeyLength+3) + "s %s,"
 	lo.ForEach(svgs, func(fn *SVG, _ int) {
-		w(fmt.Sprintf(msg, `"`+fn.Key+`":`, fn.Markup))
+		literal := "`" + fn.Markup + "`"
+		if strings.Contains(fn.Markup, "`") {
+			literal = fmt.Sprintf("%q", fn.Markup)
+		}
+		w(fmt.Sprintf(msg, `"`+fn.Key+`":`, literal))
 	})
 	w("}")
 	w("")

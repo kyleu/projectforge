@@ -140,296 +140,328 @@ func StreamDetailMetadata(qw422016 *qt422016.Writer, as *app.State, info *projec
 	qw422016.N().S(`</td>
         </tr>
         <tr>
-          <th>CI</th>
+          <th>App icon source</th>
           <td>`)
 //line views/vproject/DetailMetadata.html:59
-	qw422016.E().S(info.CI)
+	if info.IconSource == "" {
 //line views/vproject/DetailMetadata.html:59
+		qw422016.N().S(`SVG library`)
+//line views/vproject/DetailMetadata.html:59
+	} else {
+//line views/vproject/DetailMetadata.html:59
+		qw422016.E().S(info.IconSource)
+//line views/vproject/DetailMetadata.html:59
+	}
+//line views/vproject/DetailMetadata.html:59
+	qw422016.N().S(`</td>
+        </tr>
+        <tr>
+          <th>App icon colors</th>
+          <td>`)
+//line views/vproject/DetailMetadata.html:63
+	if info.IconOriginalColors {
+//line views/vproject/DetailMetadata.html:63
+		qw422016.N().S(`Original`)
+//line views/vproject/DetailMetadata.html:63
+	} else {
+//line views/vproject/DetailMetadata.html:63
+		qw422016.N().S(`Theme`)
+//line views/vproject/DetailMetadata.html:63
+	}
+//line views/vproject/DetailMetadata.html:63
+	qw422016.N().S(`</td>
+        </tr>
+        <tr>
+          <th>CI</th>
+          <td>`)
+//line views/vproject/DetailMetadata.html:67
+	qw422016.E().S(info.CI)
+//line views/vproject/DetailMetadata.html:67
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Homebrew</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:63
+//line views/vproject/DetailMetadata.html:71
 	qw422016.E().S(info.Homebrew)
-//line views/vproject/DetailMetadata.html:63
+//line views/vproject/DetailMetadata.html:71
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Bundle</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:67
+//line views/vproject/DetailMetadata.html:75
 	qw422016.E().S(info.Bundle)
-//line views/vproject/DetailMetadata.html:67
+//line views/vproject/DetailMetadata.html:75
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Signing Identity</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:71
+//line views/vproject/DetailMetadata.html:79
 	qw422016.E().S(info.SigningIdentity)
-//line views/vproject/DetailMetadata.html:71
+//line views/vproject/DetailMetadata.html:79
 	qw422016.N().S(`</td>
         </tr>
 `)
-//line views/vproject/DetailMetadata.html:73
+//line views/vproject/DetailMetadata.html:81
 	if info.DatabaseEngine != "" {
-//line views/vproject/DetailMetadata.html:73
+//line views/vproject/DetailMetadata.html:81
 		qw422016.N().S(`        <tr>
           <th>Database Engine</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:76
+//line views/vproject/DetailMetadata.html:84
 		qw422016.E().S(info.DatabaseEngine)
-//line views/vproject/DetailMetadata.html:76
+//line views/vproject/DetailMetadata.html:84
 		qw422016.N().S(`</td>
         </tr>
 `)
-//line views/vproject/DetailMetadata.html:78
+//line views/vproject/DetailMetadata.html:86
 	}
-//line views/vproject/DetailMetadata.html:78
+//line views/vproject/DetailMetadata.html:86
 	qw422016.N().S(`        <tr>
           <th>Slack Webhook</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:81
+//line views/vproject/DetailMetadata.html:89
 	qw422016.E().S(info.Slack)
-//line views/vproject/DetailMetadata.html:81
+//line views/vproject/DetailMetadata.html:89
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Channels</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:86
+//line views/vproject/DetailMetadata.html:94
 	for _, x := range info.Channels {
-//line views/vproject/DetailMetadata.html:86
+//line views/vproject/DetailMetadata.html:94
 		qw422016.N().S(`            <div>`)
-//line views/vproject/DetailMetadata.html:87
+//line views/vproject/DetailMetadata.html:95
 		qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:87
+//line views/vproject/DetailMetadata.html:95
 		qw422016.N().S(`</div>
 `)
-//line views/vproject/DetailMetadata.html:88
+//line views/vproject/DetailMetadata.html:96
 	}
-//line views/vproject/DetailMetadata.html:88
+//line views/vproject/DetailMetadata.html:96
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Java Package</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:93
+//line views/vproject/DetailMetadata.html:101
 	qw422016.E().S(info.JavaPackage)
-//line views/vproject/DetailMetadata.html:93
+//line views/vproject/DetailMetadata.html:101
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Go Version</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:97
+//line views/vproject/DetailMetadata.html:105
 	qw422016.E().S(info.GoVersion)
-//line views/vproject/DetailMetadata.html:97
+//line views/vproject/DetailMetadata.html:105
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Go Binary</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:101
+//line views/vproject/DetailMetadata.html:109
 	qw422016.E().S(info.GoBinary)
-//line views/vproject/DetailMetadata.html:101
+//line views/vproject/DetailMetadata.html:109
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Config Vars</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:105
+//line views/vproject/DetailMetadata.html:113
 	components.StreamJSON(qw422016, info.ConfigVars)
-//line views/vproject/DetailMetadata.html:105
+//line views/vproject/DetailMetadata.html:113
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Additional Ports</th>
           <td>`)
-//line views/vproject/DetailMetadata.html:109
+//line views/vproject/DetailMetadata.html:117
 	components.StreamJSON(qw422016, info.AdditionalPorts)
-//line views/vproject/DetailMetadata.html:109
+//line views/vproject/DetailMetadata.html:117
 	qw422016.N().S(`</td>
         </tr>
         <tr>
           <th>Extra Files</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:114
+//line views/vproject/DetailMetadata.html:122
 	if len(info.ExtraFiles) == 0 {
-//line views/vproject/DetailMetadata.html:114
+//line views/vproject/DetailMetadata.html:122
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:116
+//line views/vproject/DetailMetadata.html:124
 	} else {
-//line views/vproject/DetailMetadata.html:116
+//line views/vproject/DetailMetadata.html:124
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:118
+//line views/vproject/DetailMetadata.html:126
 		for _, x := range info.ExtraFiles {
-//line views/vproject/DetailMetadata.html:118
+//line views/vproject/DetailMetadata.html:126
 			qw422016.N().S(`              <li>`)
-//line views/vproject/DetailMetadata.html:119
+//line views/vproject/DetailMetadata.html:127
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:119
+//line views/vproject/DetailMetadata.html:127
 			qw422016.N().S(`</li>
 `)
-//line views/vproject/DetailMetadata.html:120
+//line views/vproject/DetailMetadata.html:128
 		}
-//line views/vproject/DetailMetadata.html:120
+//line views/vproject/DetailMetadata.html:128
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:122
+//line views/vproject/DetailMetadata.html:130
 	}
-//line views/vproject/DetailMetadata.html:122
+//line views/vproject/DetailMetadata.html:130
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Ignored Files</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:128
+//line views/vproject/DetailMetadata.html:136
 	if len(info.IgnoredFiles) == 0 {
-//line views/vproject/DetailMetadata.html:128
+//line views/vproject/DetailMetadata.html:136
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:130
+//line views/vproject/DetailMetadata.html:138
 	} else {
-//line views/vproject/DetailMetadata.html:130
+//line views/vproject/DetailMetadata.html:138
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:132
+//line views/vproject/DetailMetadata.html:140
 		for _, x := range info.IgnoredFiles {
-//line views/vproject/DetailMetadata.html:132
+//line views/vproject/DetailMetadata.html:140
 			qw422016.N().S(`              <li>`)
-//line views/vproject/DetailMetadata.html:133
+//line views/vproject/DetailMetadata.html:141
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:133
+//line views/vproject/DetailMetadata.html:141
 			qw422016.N().S(`</li>
 `)
-//line views/vproject/DetailMetadata.html:134
+//line views/vproject/DetailMetadata.html:142
 		}
-//line views/vproject/DetailMetadata.html:134
+//line views/vproject/DetailMetadata.html:142
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:136
+//line views/vproject/DetailMetadata.html:144
 	}
-//line views/vproject/DetailMetadata.html:136
+//line views/vproject/DetailMetadata.html:144
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Deployments</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:142
+//line views/vproject/DetailMetadata.html:150
 	if len(info.Deployments) == 0 {
-//line views/vproject/DetailMetadata.html:142
+//line views/vproject/DetailMetadata.html:150
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:144
+//line views/vproject/DetailMetadata.html:152
 	} else {
-//line views/vproject/DetailMetadata.html:144
+//line views/vproject/DetailMetadata.html:152
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:146
+//line views/vproject/DetailMetadata.html:154
 		for _, x := range info.Deployments {
-//line views/vproject/DetailMetadata.html:146
+//line views/vproject/DetailMetadata.html:154
 			qw422016.N().S(`              <li>`)
-//line views/vproject/DetailMetadata.html:147
+//line views/vproject/DetailMetadata.html:155
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:147
+//line views/vproject/DetailMetadata.html:155
 			qw422016.N().S(`</li>
 `)
-//line views/vproject/DetailMetadata.html:148
+//line views/vproject/DetailMetadata.html:156
 		}
-//line views/vproject/DetailMetadata.html:148
+//line views/vproject/DetailMetadata.html:156
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:150
+//line views/vproject/DetailMetadata.html:158
 	}
-//line views/vproject/DetailMetadata.html:150
+//line views/vproject/DetailMetadata.html:158
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Env Vars</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:156
+//line views/vproject/DetailMetadata.html:164
 	if len(info.EnvVars) == 0 {
-//line views/vproject/DetailMetadata.html:156
+//line views/vproject/DetailMetadata.html:164
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:158
+//line views/vproject/DetailMetadata.html:166
 	} else {
-//line views/vproject/DetailMetadata.html:158
+//line views/vproject/DetailMetadata.html:166
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:160
+//line views/vproject/DetailMetadata.html:168
 		for _, x := range info.EnvVars {
-//line views/vproject/DetailMetadata.html:160
+//line views/vproject/DetailMetadata.html:168
 			qw422016.N().S(`              <li>`)
-//line views/vproject/DetailMetadata.html:161
+//line views/vproject/DetailMetadata.html:169
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:161
+//line views/vproject/DetailMetadata.html:169
 			qw422016.N().S(`</li>
 `)
-//line views/vproject/DetailMetadata.html:162
+//line views/vproject/DetailMetadata.html:170
 		}
-//line views/vproject/DetailMetadata.html:162
+//line views/vproject/DetailMetadata.html:170
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:164
+//line views/vproject/DetailMetadata.html:172
 	}
-//line views/vproject/DetailMetadata.html:164
+//line views/vproject/DetailMetadata.html:172
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Docker Packages</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:170
+//line views/vproject/DetailMetadata.html:178
 	if len(info.DockerPackages) == 0 {
-//line views/vproject/DetailMetadata.html:170
+//line views/vproject/DetailMetadata.html:178
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:172
+//line views/vproject/DetailMetadata.html:180
 	} else {
-//line views/vproject/DetailMetadata.html:172
+//line views/vproject/DetailMetadata.html:180
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:174
+//line views/vproject/DetailMetadata.html:182
 		for _, x := range info.DockerPackages {
-//line views/vproject/DetailMetadata.html:174
+//line views/vproject/DetailMetadata.html:182
 			qw422016.N().S(`              <li>`)
-//line views/vproject/DetailMetadata.html:175
+//line views/vproject/DetailMetadata.html:183
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:175
+//line views/vproject/DetailMetadata.html:183
 			qw422016.N().S(`</li>
 `)
-//line views/vproject/DetailMetadata.html:176
+//line views/vproject/DetailMetadata.html:184
 		}
-//line views/vproject/DetailMetadata.html:176
+//line views/vproject/DetailMetadata.html:184
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:178
+//line views/vproject/DetailMetadata.html:186
 	}
-//line views/vproject/DetailMetadata.html:178
+//line views/vproject/DetailMetadata.html:186
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Config Vars</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:184
+//line views/vproject/DetailMetadata.html:192
 	if len(info.ConfigVars) == 0 {
-//line views/vproject/DetailMetadata.html:184
+//line views/vproject/DetailMetadata.html:192
 		qw422016.N().S(`            <em>no config vars</em>
 `)
-//line views/vproject/DetailMetadata.html:186
+//line views/vproject/DetailMetadata.html:194
 	} else {
-//line views/vproject/DetailMetadata.html:186
+//line views/vproject/DetailMetadata.html:194
 		qw422016.N().S(`            <div class="overflow full-width">
               <table>
                 <thead>
@@ -441,51 +473,51 @@ func StreamDetailMetadata(qw422016 *qt422016.Writer, as *app.State, info *projec
                 </thead>
                 <tbody>
 `)
-//line views/vproject/DetailMetadata.html:197
+//line views/vproject/DetailMetadata.html:205
 		for _, cv := range info.ConfigVars {
-//line views/vproject/DetailMetadata.html:197
+//line views/vproject/DetailMetadata.html:205
 			qw422016.N().S(`                  <tr>
                     <td><code>`)
-//line views/vproject/DetailMetadata.html:199
+//line views/vproject/DetailMetadata.html:207
 			qw422016.E().S(cv.Key)
-//line views/vproject/DetailMetadata.html:199
+//line views/vproject/DetailMetadata.html:207
 			qw422016.N().S(`</code></td>
                     <td>`)
-//line views/vproject/DetailMetadata.html:200
+//line views/vproject/DetailMetadata.html:208
 			qw422016.E().S(cv.Type)
-//line views/vproject/DetailMetadata.html:200
+//line views/vproject/DetailMetadata.html:208
 			qw422016.N().S(`</td>
                     <td>`)
-//line views/vproject/DetailMetadata.html:201
+//line views/vproject/DetailMetadata.html:209
 			qw422016.E().S(cv.Description)
-//line views/vproject/DetailMetadata.html:201
+//line views/vproject/DetailMetadata.html:209
 			qw422016.N().S(`</td>
                   </tr>
 `)
-//line views/vproject/DetailMetadata.html:203
+//line views/vproject/DetailMetadata.html:211
 		}
-//line views/vproject/DetailMetadata.html:203
+//line views/vproject/DetailMetadata.html:211
 		qw422016.N().S(`                </tbody>
               </table>
             </div>
 `)
-//line views/vproject/DetailMetadata.html:207
+//line views/vproject/DetailMetadata.html:215
 	}
-//line views/vproject/DetailMetadata.html:207
+//line views/vproject/DetailMetadata.html:215
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Documentation</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:213
+//line views/vproject/DetailMetadata.html:221
 	if len(info.Docs) == 0 {
-//line views/vproject/DetailMetadata.html:213
+//line views/vproject/DetailMetadata.html:221
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:215
+//line views/vproject/DetailMetadata.html:223
 	} else {
-//line views/vproject/DetailMetadata.html:215
+//line views/vproject/DetailMetadata.html:223
 		qw422016.N().S(`            <div class="overflow full-width">
               <table>
                 <thead>
@@ -497,135 +529,135 @@ func StreamDetailMetadata(qw422016 *qt422016.Writer, as *app.State, info *projec
                 </thead>
                 <tbody>
 `)
-//line views/vproject/DetailMetadata.html:226
+//line views/vproject/DetailMetadata.html:234
 		for _, d := range info.Docs {
-//line views/vproject/DetailMetadata.html:226
+//line views/vproject/DetailMetadata.html:234
 			qw422016.N().S(`                  <tr>
                     <td><code>`)
-//line views/vproject/DetailMetadata.html:228
+//line views/vproject/DetailMetadata.html:236
 			qw422016.E().S(d.Name)
-//line views/vproject/DetailMetadata.html:228
+//line views/vproject/DetailMetadata.html:236
 			qw422016.N().S(`</code></td>
                     <td>`)
-//line views/vproject/DetailMetadata.html:229
+//line views/vproject/DetailMetadata.html:237
 			qw422016.E().S(d.Provider)
-//line views/vproject/DetailMetadata.html:229
+//line views/vproject/DetailMetadata.html:237
 			qw422016.N().S(`</td>
                     <td>`)
-//line views/vproject/DetailMetadata.html:230
+//line views/vproject/DetailMetadata.html:238
 			qw422016.E().S(d.URL)
-//line views/vproject/DetailMetadata.html:230
+//line views/vproject/DetailMetadata.html:238
 			qw422016.N().S(`</td>
                   </tr>
 `)
-//line views/vproject/DetailMetadata.html:232
+//line views/vproject/DetailMetadata.html:240
 		}
-//line views/vproject/DetailMetadata.html:232
+//line views/vproject/DetailMetadata.html:240
 		qw422016.N().S(`                </tbody>
               </table>
             </div>
 `)
-//line views/vproject/DetailMetadata.html:236
+//line views/vproject/DetailMetadata.html:244
 	}
-//line views/vproject/DetailMetadata.html:236
+//line views/vproject/DetailMetadata.html:244
 	qw422016.N().S(`          </td>
         </tr>
         <tr>
           <th>Acronyms</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:242
+//line views/vproject/DetailMetadata.html:250
 	if len(info.Acronyms) == 0 {
-//line views/vproject/DetailMetadata.html:242
+//line views/vproject/DetailMetadata.html:250
 		qw422016.N().S(`            <em>none</em>
 `)
-//line views/vproject/DetailMetadata.html:244
+//line views/vproject/DetailMetadata.html:252
 	} else {
-//line views/vproject/DetailMetadata.html:244
+//line views/vproject/DetailMetadata.html:252
 		qw422016.N().S(`            <ul>
 `)
-//line views/vproject/DetailMetadata.html:246
+//line views/vproject/DetailMetadata.html:254
 		for _, x := range info.Acronyms {
-//line views/vproject/DetailMetadata.html:246
+//line views/vproject/DetailMetadata.html:254
 			qw422016.N().S(`              <li><code>`)
-//line views/vproject/DetailMetadata.html:247
+//line views/vproject/DetailMetadata.html:255
 			qw422016.E().S(x)
-//line views/vproject/DetailMetadata.html:247
+//line views/vproject/DetailMetadata.html:255
 			qw422016.N().S(`</code></li>
 `)
-//line views/vproject/DetailMetadata.html:248
+//line views/vproject/DetailMetadata.html:256
 		}
-//line views/vproject/DetailMetadata.html:248
+//line views/vproject/DetailMetadata.html:256
 		qw422016.N().S(`            </ul>
 `)
-//line views/vproject/DetailMetadata.html:250
+//line views/vproject/DetailMetadata.html:258
 	}
-//line views/vproject/DetailMetadata.html:250
+//line views/vproject/DetailMetadata.html:258
 	qw422016.N().S(`          </td>
         </tr>
 `)
-//line views/vproject/DetailMetadata.html:253
+//line views/vproject/DetailMetadata.html:261
 	if len(info.ModuleDefs) > 0 {
-//line views/vproject/DetailMetadata.html:253
+//line views/vproject/DetailMetadata.html:261
 		qw422016.N().S(`        <tr>
           <th>Module Definitions</th>
           <td>
 `)
-//line views/vproject/DetailMetadata.html:257
+//line views/vproject/DetailMetadata.html:265
 		for _, x := range info.ModuleDefs {
-//line views/vproject/DetailMetadata.html:257
+//line views/vproject/DetailMetadata.html:265
 			qw422016.N().S(`            <a href="/m/`)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.E().S(x.Key)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.N().S(`">`)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.E().S(x.Key)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.N().S(`</a> <em>(`)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.E().S(x.Path)
-//line views/vproject/DetailMetadata.html:258
+//line views/vproject/DetailMetadata.html:266
 			qw422016.N().S(`)</em><br />
 `)
-//line views/vproject/DetailMetadata.html:259
+//line views/vproject/DetailMetadata.html:267
 		}
-//line views/vproject/DetailMetadata.html:259
+//line views/vproject/DetailMetadata.html:267
 		qw422016.N().S(`          </td>
         </tr>
 `)
-//line views/vproject/DetailMetadata.html:262
+//line views/vproject/DetailMetadata.html:270
 	}
-//line views/vproject/DetailMetadata.html:262
+//line views/vproject/DetailMetadata.html:270
 	qw422016.N().S(`      </tbody>
     </table>
   </div>
 `)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 }
 
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 func WriteDetailMetadata(qq422016 qtio422016.Writer, as *app.State, info *project.Info, ps *cutil.PageState) {
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	StreamDetailMetadata(qw422016, as, info, ps)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	qt422016.ReleaseWriter(qw422016)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 }
 
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 func DetailMetadata(as *app.State, info *project.Info, ps *cutil.PageState) string {
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	WriteDetailMetadata(qb422016, as, info, ps)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	qs422016 := string(qb422016.B)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 	return qs422016
-//line views/vproject/DetailMetadata.html:266
+//line views/vproject/DetailMetadata.html:274
 }

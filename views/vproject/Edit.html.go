@@ -449,351 +449,361 @@ func streamrenderMetadataForm(qw422016 *qt422016.Writer, prj *project.Project, p
 	qw422016.N().S(`
       `)
 //line views/vproject/Edit.html:129
-	edit.StreamSelectTable(qw422016, "ci", "", "CI", info.CI, []string{"all", "tags", "versions", ""}, []string{"All pushes", "All tags", "Version tags", "No CI"}, 5, project.Helpers["ci"]...)
+	edit.StreamStringTable(qw422016, "iconSource", "", "App icon source", info.IconSource, 5, project.Helpers["iconSource"]...)
 //line views/vproject/Edit.html:129
 	qw422016.N().S(`
       `)
 //line views/vproject/Edit.html:130
-	edit.StreamStringTable(qw422016, "homebrew", "", "Homebrew", info.Homebrew, 5, project.Helpers["homebrew"]...)
+	edit.StreamBoolTable(qw422016, "iconOriginalColors", "Keep original icon colors", info.IconOriginalColors, 5)
 //line views/vproject/Edit.html:130
 	qw422016.N().S(`
-`)
+      `)
 //line views/vproject/Edit.html:131
+	edit.StreamSelectTable(qw422016, "ci", "", "CI", info.CI, []string{"all", "tags", "versions", ""}, []string{"All pushes", "All tags", "Version tags", "No CI"}, 5, project.Helpers["ci"]...)
+//line views/vproject/Edit.html:131
+	qw422016.N().S(`
+      `)
+//line views/vproject/Edit.html:132
+	edit.StreamStringTable(qw422016, "homebrew", "", "Homebrew", info.Homebrew, 5, project.Helpers["homebrew"]...)
+//line views/vproject/Edit.html:132
+	qw422016.N().S(`
+`)
+//line views/vproject/Edit.html:133
 	if prj.HasModule("notarize") || prj.HasModule("desktop") || prj.HasModule("ios") {
-//line views/vproject/Edit.html:131
+//line views/vproject/Edit.html:133
 		qw422016.N().S(`      `)
-//line views/vproject/Edit.html:132
+//line views/vproject/Edit.html:134
 		edit.StreamStringTable(qw422016, "bundle", "", "Bundle", info.Bundle, 5, project.Helpers["bundle"]...)
-//line views/vproject/Edit.html:132
+//line views/vproject/Edit.html:134
 		qw422016.N().S(`
-`)
-//line views/vproject/Edit.html:133
-	} else {
-//line views/vproject/Edit.html:133
-		qw422016.N().S(`      <input type="hidden" name="bundle" value="`)
-//line views/vproject/Edit.html:134
-		qw422016.E().S(info.Bundle)
-//line views/vproject/Edit.html:134
-		qw422016.N().S(`" />
 `)
 //line views/vproject/Edit.html:135
-	}
-//line views/vproject/Edit.html:136
-	if prj.HasModule("notarize") {
-//line views/vproject/Edit.html:136
-		qw422016.N().S(`      `)
-//line views/vproject/Edit.html:137
-		edit.StreamStringTable(qw422016, "signingIdentity", "", "Signing Identity", info.SigningIdentity, 5, project.Helpers["signingIdentity"]...)
-//line views/vproject/Edit.html:137
-		qw422016.N().S(`
-`)
-//line views/vproject/Edit.html:138
 	} else {
-//line views/vproject/Edit.html:138
-		qw422016.N().S(`      <input type="hidden" name="signingIdentity" value="`)
-//line views/vproject/Edit.html:139
-		qw422016.E().S(info.SigningIdentity)
-//line views/vproject/Edit.html:139
+//line views/vproject/Edit.html:135
+		qw422016.N().S(`      <input type="hidden" name="bundle" value="`)
+//line views/vproject/Edit.html:136
+		qw422016.E().S(info.Bundle)
+//line views/vproject/Edit.html:136
 		qw422016.N().S(`" />
+`)
+//line views/vproject/Edit.html:137
+	}
+//line views/vproject/Edit.html:138
+	if prj.HasModule("notarize") {
+//line views/vproject/Edit.html:138
+		qw422016.N().S(`      `)
+//line views/vproject/Edit.html:139
+		edit.StreamStringTable(qw422016, "signingIdentity", "", "Signing Identity", info.SigningIdentity, 5, project.Helpers["signingIdentity"]...)
+//line views/vproject/Edit.html:139
+		qw422016.N().S(`
 `)
 //line views/vproject/Edit.html:140
-	}
+	} else {
+//line views/vproject/Edit.html:140
+		qw422016.N().S(`      <input type="hidden" name="signingIdentity" value="`)
 //line views/vproject/Edit.html:141
+		qw422016.E().S(info.SigningIdentity)
+//line views/vproject/Edit.html:141
+		qw422016.N().S(`" />
+`)
+//line views/vproject/Edit.html:142
+	}
+//line views/vproject/Edit.html:143
 	if len(prj.DatabaseEngines()) > 0 {
-//line views/vproject/Edit.html:141
+//line views/vproject/Edit.html:143
 		qw422016.N().S(`      `)
-//line views/vproject/Edit.html:142
+//line views/vproject/Edit.html:144
 		edit.StreamSelectTable(qw422016, "databaseEngine", "", "Database Engine", info.DatabaseEngine, []string{"", util.DatabaseMySQL, util.DatabasePostgreSQL, util.DatabaseSQLite, util.DatabaseSQLServer}, []string{"not specified", "MySQL", "PostgreSQL", "SQLite", "SQL Server"}, 5, project.Helpers["databaseEngine"]...)
-//line views/vproject/Edit.html:142
+//line views/vproject/Edit.html:144
 		qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:143
+//line views/vproject/Edit.html:145
 	} else {
-//line views/vproject/Edit.html:143
+//line views/vproject/Edit.html:145
 		qw422016.N().S(`      <input type="hidden" name="databaseEngine" value="`)
-//line views/vproject/Edit.html:144
+//line views/vproject/Edit.html:146
 		qw422016.E().S(info.DatabaseEngine)
-//line views/vproject/Edit.html:144
+//line views/vproject/Edit.html:146
 		qw422016.N().S(`" />
 `)
-//line views/vproject/Edit.html:145
+//line views/vproject/Edit.html:147
 	}
-//line views/vproject/Edit.html:145
+//line views/vproject/Edit.html:147
 	qw422016.N().S(`      `)
-//line views/vproject/Edit.html:146
+//line views/vproject/Edit.html:148
 	edit.StreamStringTable(qw422016, "slack", "", "Slack Webhook", info.Slack, 5, project.Helpers["slack"]...)
-//line views/vproject/Edit.html:146
+//line views/vproject/Edit.html:148
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:147
+//line views/vproject/Edit.html:149
 	edit.StreamStringTable(qw422016, "channels", "", "Channels", util.StringJoin(info.Channels, ", "), 5, project.Helpers["channels"]...)
-//line views/vproject/Edit.html:147
+//line views/vproject/Edit.html:149
 	qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:148
+//line views/vproject/Edit.html:150
 	if prj.HasModule("android") {
-//line views/vproject/Edit.html:148
+//line views/vproject/Edit.html:150
 		qw422016.N().S(`      `)
-//line views/vproject/Edit.html:149
+//line views/vproject/Edit.html:151
 		edit.StreamStringTable(qw422016, "javaPackage", "", "Java Package", info.JavaPackage, 5, project.Helpers["javaPackage"]...)
-//line views/vproject/Edit.html:149
+//line views/vproject/Edit.html:151
 		qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:150
+//line views/vproject/Edit.html:152
 	} else {
-//line views/vproject/Edit.html:150
+//line views/vproject/Edit.html:152
 		qw422016.N().S(`      <input type="hidden" name="javaPackage" value="`)
-//line views/vproject/Edit.html:151
+//line views/vproject/Edit.html:153
 		qw422016.E().S(info.JavaPackage)
-//line views/vproject/Edit.html:151
+//line views/vproject/Edit.html:153
 		qw422016.N().S(`" />
 `)
-//line views/vproject/Edit.html:152
+//line views/vproject/Edit.html:154
 	}
-//line views/vproject/Edit.html:152
+//line views/vproject/Edit.html:154
 	qw422016.N().S(`      `)
-//line views/vproject/Edit.html:153
+//line views/vproject/Edit.html:155
 	edit.StreamStringTable(qw422016, "goVersion", "", "Go Version", info.GoVersion, 5, project.Helpers["goVersion"]...)
-//line views/vproject/Edit.html:153
+//line views/vproject/Edit.html:155
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:154
+//line views/vproject/Edit.html:156
 	edit.StreamStringTable(qw422016, "goBinary", "", "Go Binary", info.GoBinary, 5, project.Helpers["goBinary"]...)
-//line views/vproject/Edit.html:154
+//line views/vproject/Edit.html:156
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:155
+//line views/vproject/Edit.html:157
 	streamrenderArray(qw422016, "configVars", "Config Vars", info.ConfigVars, len(info.ConfigVars))
-//line views/vproject/Edit.html:155
+//line views/vproject/Edit.html:157
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:156
+//line views/vproject/Edit.html:158
 	streamrenderArray(qw422016, "additionalPorts", "Additional Ports", info.AdditionalPorts, len(info.AdditionalPorts))
-//line views/vproject/Edit.html:156
+//line views/vproject/Edit.html:158
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:157
+//line views/vproject/Edit.html:159
 	edit.StreamStringTable(qw422016, "extraFiles", "", "Extra Files", util.StringJoin(info.ExtraFiles, ", "), 5, project.Helpers["extraFiles"]...)
-//line views/vproject/Edit.html:157
+//line views/vproject/Edit.html:159
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:158
+//line views/vproject/Edit.html:160
 	edit.StreamStringTable(qw422016, "ignoredFiles", "", "Ignored Files", util.StringJoin(info.IgnoredFiles, ", "), 5, project.Helpers["ignoredFiles"]...)
-//line views/vproject/Edit.html:158
+//line views/vproject/Edit.html:160
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:159
+//line views/vproject/Edit.html:161
 	edit.StreamStringTable(qw422016, "deployments", "", "Deployments", util.StringJoin(info.Deployments, ", "), 5, project.Helpers["deployments"]...)
-//line views/vproject/Edit.html:159
+//line views/vproject/Edit.html:161
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:160
+//line views/vproject/Edit.html:162
 	streamrenderArray(qw422016, "envvars", "Env Vars", info.EnvVars, len(info.EnvVars))
-//line views/vproject/Edit.html:160
+//line views/vproject/Edit.html:162
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:161
+//line views/vproject/Edit.html:163
 	streamrenderArray(qw422016, "dockerPackages", "Docker Packages", info.DockerPackages, len(info.DockerPackages))
-//line views/vproject/Edit.html:161
+//line views/vproject/Edit.html:163
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:162
+//line views/vproject/Edit.html:164
 	streamrenderArray(qw422016, "docs", "Documentation", info.Docs, len(info.Docs))
-//line views/vproject/Edit.html:162
+//line views/vproject/Edit.html:164
 	qw422016.N().S(`
       `)
-//line views/vproject/Edit.html:163
+//line views/vproject/Edit.html:165
 	edit.StreamTagsTable(qw422016, "acronyms", "", "Acronyms", info.Acronyms, ps, 5, project.Helpers["acronyms"]...)
-//line views/vproject/Edit.html:163
+//line views/vproject/Edit.html:165
 	qw422016.N().S(`
     </tbody>
   </table>
 `)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 }
 
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 func writerenderMetadataForm(qq422016 qtio422016.Writer, prj *project.Project, ps *cutil.PageState) {
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	streamrenderMetadataForm(qw422016, prj, ps)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	qt422016.ReleaseWriter(qw422016)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 }
 
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 func renderMetadataForm(prj *project.Project, ps *cutil.PageState) string {
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	writerenderMetadataForm(qb422016, prj, ps)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	qs422016 := string(qb422016.B)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 	return qs422016
-//line views/vproject/Edit.html:166
+//line views/vproject/Edit.html:168
 }
 
-//line views/vproject/Edit.html:168
+//line views/vproject/Edit.html:170
 func streamrenderBuildForm(qw422016 *qt422016.Writer, prj *project.Project, ps *cutil.PageState) {
-//line views/vproject/Edit.html:168
+//line views/vproject/Edit.html:170
 	qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:169
+//line views/vproject/Edit.html:171
 	buildMap := prj.Build.ToMap()
 
-//line views/vproject/Edit.html:169
+//line views/vproject/Edit.html:171
 	qw422016.N().S(`
   <table class="mt min-200">
     <tbody>
 `)
-//line views/vproject/Edit.html:172
+//line views/vproject/Edit.html:174
 	for _, o := range project.AllBuildOptions {
-//line views/vproject/Edit.html:172
+//line views/vproject/Edit.html:174
 		qw422016.N().S(`    <tr>
       <th class="shrink">`)
-//line views/vproject/Edit.html:174
+//line views/vproject/Edit.html:176
 		qw422016.E().S(o.Title)
-//line views/vproject/Edit.html:174
+//line views/vproject/Edit.html:176
 		qw422016.N().S(`</th>
       <td><label><input type="checkbox" name="build-`)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		qw422016.E().S(o.Key)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		qw422016.N().S(`" value="true" `)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		if buildMap[o.Key] {
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 			qw422016.N().S(` checked="checked" `)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		}
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		qw422016.N().S(`/> `)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		qw422016.E().S(o.Description)
-//line views/vproject/Edit.html:175
+//line views/vproject/Edit.html:177
 		qw422016.N().S(`</label></td>
     </tr>
 `)
-//line views/vproject/Edit.html:177
+//line views/vproject/Edit.html:179
 	}
-//line views/vproject/Edit.html:177
+//line views/vproject/Edit.html:179
 	qw422016.N().S(`    </tbody>
   </table>
 `)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 }
 
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 func writerenderBuildForm(qq422016 qtio422016.Writer, prj *project.Project, ps *cutil.PageState) {
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	streamrenderBuildForm(qw422016, prj, ps)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	qt422016.ReleaseWriter(qw422016)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 }
 
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 func renderBuildForm(prj *project.Project, ps *cutil.PageState) string {
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	writerenderBuildForm(qb422016, prj, ps)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	qs422016 := string(qb422016.B)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 	return qs422016
-//line views/vproject/Edit.html:180
+//line views/vproject/Edit.html:182
 }
 
-//line views/vproject/Edit.html:182
+//line views/vproject/Edit.html:184
 func streamrenderArray(qw422016 *qt422016.Writer, key string, title string, v any, ln int) {
-//line views/vproject/Edit.html:182
+//line views/vproject/Edit.html:184
 	qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:184
+//line views/vproject/Edit.html:186
 	content := util.Choose(ln == 0, "", util.ToJSON(v))
 	help := project.Helpers[key]
 	example := project.Helpers[key+"_example"]
 	id := util.RandomID()
 
-//line views/vproject/Edit.html:188
+//line views/vproject/Edit.html:190
 	qw422016.N().S(`  <tr>
     <th class="shrink">
       <label for="`)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	qw422016.E().S(id)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	qw422016.N().S(`"`)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	components.StreamTitleFor(qw422016, help)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	qw422016.N().S(`>`)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	qw422016.E().S(title)
-//line views/vproject/Edit.html:191
+//line views/vproject/Edit.html:193
 	qw422016.N().S(`</label>
 `)
-//line views/vproject/Edit.html:192
+//line views/vproject/Edit.html:194
 	if len(example) > 0 {
-//line views/vproject/Edit.html:192
+//line views/vproject/Edit.html:194
 		qw422016.N().S(`
         <div class="mts"><a href="#modal-form-`)
-//line views/vproject/Edit.html:193
+//line views/vproject/Edit.html:195
 		qw422016.E().S(key)
-//line views/vproject/Edit.html:193
+//line views/vproject/Edit.html:195
 		qw422016.N().S(`"><button type="button">Example</button></a></div>
         `)
-//line views/vproject/Edit.html:194
+//line views/vproject/Edit.html:196
 		components.StreamJSONBytesModal(qw422016, "form-"+key, "["+key+"] Example", []byte(util.StringJoin(example, "\n")), 3)
-//line views/vproject/Edit.html:194
+//line views/vproject/Edit.html:196
 		qw422016.N().S(`
 `)
-//line views/vproject/Edit.html:195
+//line views/vproject/Edit.html:197
 	}
-//line views/vproject/Edit.html:195
+//line views/vproject/Edit.html:197
 	qw422016.N().S(`
     </th>
     <td>`)
-//line views/vproject/Edit.html:197
+//line views/vproject/Edit.html:199
 	edit.StreamTextarea(qw422016, key, id, 8, content, help...)
-//line views/vproject/Edit.html:197
+//line views/vproject/Edit.html:199
 	qw422016.N().S(`</td>
   </tr>
 `)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 }
 
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 func writerenderArray(qq422016 qtio422016.Writer, key string, title string, v any, ln int) {
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	streamrenderArray(qw422016, key, title, v, ln)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	qt422016.ReleaseWriter(qw422016)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 }
 
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 func renderArray(key string, title string, v any, ln int) string {
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	writerenderArray(qb422016, key, title, v, ln)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	qs422016 := string(qb422016.B)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 	return qs422016
-//line views/vproject/Edit.html:199
+//line views/vproject/Edit.html:201
 }

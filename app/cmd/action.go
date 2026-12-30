@@ -20,7 +20,11 @@ func actionF(ctx context.Context, t action.Type, args []string) error {
 		return errors.Wrap(err, "error initializing application")
 	}
 	cfg := extractConfig(args)
-	logResult(t, runToCompletion(ctx, "", t, cfg, logger), logger)
+	result := runToCompletion(ctx, "", t, cfg, logger)
+	logResult(t, result, logger)
+	if t.Matches(action.TypeSVG) {
+		return result.AsError()
+	}
 	return nil
 }
 
@@ -36,6 +40,11 @@ func actionCmd(ctx context.Context, t action.Type) *cobra.Command {
 		aliases = []string{"gen"}
 	}
 	ret := newCmd(t.Key, t.Description, f, aliases...)
+	if t.Matches(action.TypeSVG) {
+		ret.Use = "svg [mode=refresh] [target=all|web|desktop|ios|android]"
+		ret.Long = "Rebuild the SVG library, or use mode=refresh to generate app icons. Only a full refresh also rebuilds the library."
+		ret.Example = "  projectforge svg mode=refresh target=desktop"
+	}
 	if t.Matches(action.TypeBuild) {
 		lo.ForEach(action.AllBuilds, func(x *action.Build, _ int) {
 			k := x.Key

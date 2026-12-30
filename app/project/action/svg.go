@@ -2,9 +2,11 @@ package action
 
 import (
 	"context"
-	"fmt"
+
+	"github.com/pkg/errors"
 
 	"projectforge.dev/projectforge/app/project/svg"
+	"projectforge.dev/projectforge/app/util"
 )
 
 const refreshMode = "refresh"
@@ -12,17 +14,20 @@ const refreshMode = "refresh"
 func onSVG(ctx context.Context, pm *PrjAndMods) *Result {
 	ret := newResult(TypeSVG, pm.Prj, pm.Cfg, pm.Logger)
 
-	tgt := fmt.Sprintf("%s/app/util/svg.go", pm.Prj.Path)
+	target := pm.Cfg.GetStringOpt("target")
 	if pm.Cfg.GetStringOpt("mode") == refreshMode {
-		ret.AddLog("refreshing app SVG for project [%s]", pm.Prj.Key)
-		err := svg.RefreshAppIcon(ctx, pm.Prj, pm.FS, pm.Logger)
+		ret.AddLog("refreshing [%s] icons for project [%s]", util.OrDefault(target, "all"), pm.Prj.Key)
+		err := svg.RefreshAppIcons(ctx, pm.Prj, pm.FS, target, pm.Logger)
 		if err != nil {
 			return errorResult(err, TypeSVG, pm.Cfg, pm.Logger)
 		}
 		return ret
 	}
 
-	count, err := svg.Run(pm.FS, tgt, pm.Prj, pm.Logger)
+	if target != "" {
+		return ret.WithError(errors.New("SVG target requires mode=refresh"))
+	}
+	count, err := svg.Build(pm.FS, pm.Prj, pm.Logger)
 	if err != nil {
 		return errorResult(err, TypeSVG, pm.Cfg, pm.Logger)
 	}

@@ -234,7 +234,11 @@ func validateFilesystem(p *Project, e validationAddErrFn, fs filesystem.FileLoad
 		return
 	}
 
-	if b, err := fs.ReadFile("client/src/svg/app.svg"); err == nil {
+	if p.Info.IconSource != "" {
+		if !fs.Exists(p.Info.IconSource) {
+			e("no-icon", "the configured app icon source is missing")
+		}
+	} else if b, err := fs.ReadFile("client/src/svg/app.svg"); err == nil {
 		if strings.Contains(string(b), "default_icon") {
 			e("default-icon", "this project uses the default application icon, choose a new one using the SVG manager")
 		}

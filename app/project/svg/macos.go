@@ -5,81 +5,67 @@ import (
 	"context"
 	"fmt"
 	"image"
-	"path/filepath"
+	"image/png"
 
 	"github.com/pkg/errors"
 
 	"projectforge.dev/projectforge/app/lib/filesystem"
 	"projectforge.dev/projectforge/app/project"
-	"projectforge.dev/projectforge/app/util"
 )
 
-func macOSAssets(ctx context.Context, prj *project.Project, orig string, fs filesystem.FileLoader, logger util.Logger) error {
-	if prj.Build == nil || (!prj.Build.Desktop) {
-		return nil
-	}
-	macOSResize := func(size int, fn string, p string) {
-		if x := filepath.Dir(util.StringFilePath(p, fn)); !fs.Exists(x) {
-			_ = fs.CreateDirectory(x)
-		}
-		err := proc(ctx, fmt.Sprintf(pngMsg, size, size, fn), p, logger)
-		if err != nil {
-			logger.Warnf("error processing icon [%s]: %+v", fn, err)
-		}
-	}
+const desktopPath = "tools/desktop/template/"
 
-	const macOSLogoPath = "tools/desktop/template/darwin/icons.iconset/logo.svg"
-	macOSPath := util.StringFilePath(fs.Root(), "tools", "desktop", "template", "darwin", "icons.iconset")
-	err := fs.WriteFile(macOSLogoPath, []byte(orig), filesystem.DefaultMode, true)
+func (i *iconAssets) desktop(ctx context.Context, fs filesystem.FileLoader, prj *project.Project) error {
+	b, err := iconset(i.img)
 	if err != nil {
-		return errors.Wrap(err, "unable to write temporary macOS [logo.svg]")
+		return errors.Wrap(err, "unable to create [icons.icns]")
 	}
-	macOSResize(1024, "logo.png", macOSPath)
-	pngBytes, err := fs.ReadFile(util.StringFilePath(macOSPath, "logo.png"))
-	if err != nil {
-		return errors.Wrap(err, "unable to read generated macOS [logo.png]")
-	}
-	err = fs.Remove(macOSLogoPath, logger)
-	if err != nil {
-		return errors.Wrap(err, "unable to remove temporary macOS [logo.svg]")
-	}
-	templatePath := util.StringFilePath(fs.Root(), "tools", "desktop", "template", "darwin")
-	if !fs.Exists(templatePath) {
-		_ = fs.CreateDirectory(templatePath)
-	}
-	img, _, err := image.Decode(bytes.NewReader(pngBytes))
-	if err != nil {
-		return errors.Wrap(err, "unable to decode macOS [logo.png]")
-	}
-	icnsBytes, err := iconset(img)
-	if err != nil {
-		return errors.Wrap(err, "unable to create [icons.iconset]")
-	}
-	err = fs.WriteFile(util.StringFilePath(templatePath, "icons.icns"), icnsBytes, filesystem.DefaultMode, true)
-	if err != nil {
-		return errors.Wrap(err, "unable to write [icons.icns]")
-	}
-	err = macOSBackgrounds(ctx, fs, templatePath, prj, logger)
-	if err != nil {
+	i.files[desktopPath+"darwin/icons.icns"] = b
+	if err := i.png(desktopPath+"linux/icon.png", 512); err != nil {
 		return err
 	}
-	return fs.RemoveRecursive(macOSPath, logger)
-}
-
-func macOSBackgrounds(ctx context.Context, fs filesystem.FileLoader, templatePath string, prj *project.Project, logger util.Logger) error {
-	if !fs.Exists(util.StringFilePath(templatePath, "background.png")) {
-		cmd := fmt.Sprintf(bgMsg, prj.Theme.Light.NavBackground, "Helvetica-Neue", prj.Title())
-		err := proc(ctx, cmd, templatePath, logger)
-		if err != nil {
-			return errors.Wrap(err, "unable to generate background image")
-		}
+	if err := i.ico(ctx, desktopPath+"windows/icon.ico", "256,128,64,48,32,16"); err != nil {
+		return err
 	}
-	if !fs.Exists(util.StringFilePath(templatePath, "background@2x.png")) {
-		cmd := fmt.Sprintf(bg2XMsg, prj.Theme.Light.NavBackground, "Helvetica-Neue", prj.Title())
-		err := proc(ctx, cmd, templatePath, logger)
-		if err != nil {
-			return errors.Wrap(err, "unable to generate background image")
+	for scale, name := range []string{"background.png", "background@2x.png"} {
+		path := desktopPath + "darwin/" + name
+		if fs.Exists(path) {
+			continue
 		}
+		bg, err := i.background(ctx, prj, name, scale+1)
+		if err != nil {
+			return err
+		}
+		i.files[path] = bg
 	}
 	return nil
+}
+
+func (i *iconAssets) background(ctx context.Context, prj *project.Project, name string, scale int) ([]byte, error) {
+	color := "white"
+	if prj.Theme != nil && prj.Theme.Light != nil && prj.Theme.Light.NavBackground != "" {
+		color = prj.Theme.Light.NavBackground
+	}
+	size := fmt.Sprintf("%dx%d", 640*scale, 400*scale)
+	args := []string{"-size", size, "-gravity"}
+	if prj.Info != nil && (prj.Info.IconSource != "" || prj.Info.IconOriginalColors) {
+		// Leave space below the artwork for the app and Applications folder.
+		args = append(args, "north", "xc:"+color, "(", "logo.png", "-resize", fmt.Sprintf("%dx%d", 112*scale, 112*scale), ")",
+			"-geometry", fmt.Sprintf("+0+%d", 32*scale), "-composite", name)
+	} else {
+		args = append(args, "center", "-background", color, "-fill", "black", "-font", "Helvetica-Neue", "-pointsize", fmt.Sprint(48*scale),
+			"label:"+prj.Title(), name)
+	}
+	b, err := i.convert(ctx, "magick", args...)
+	if err != nil {
+		return nil, err
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		return nil, errors.Wrapf(err, "invalid [%s]", name)
+	}
+	if img.Bounds().Size() != image.Pt(640*scale, 400*scale) {
+		return nil, errors.Errorf("incorrect dimensions for [%s]", name)
+	}
+	return b, nil
 }

@@ -1,8 +1,6 @@
 package svg
 
 import (
-	"cmp"
-	"slices"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -12,61 +10,39 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const libraryPath = "app/util/svg.go"
+
 func Build(fs filesystem.FileLoader, prj *project.Project, logger util.Logger) (int, error) {
-	tgt := "app/util/svg.go"
-	return Run(fs, tgt, prj, logger)
+	return Run(fs, libraryPath, prj, logger)
 }
 
 func Run(fs filesystem.FileLoader, tgt string, prj *project.Project, logger util.Logger) (int, error) {
-	svgs, err := loadSVGs(prj.Key, fs, logger)
+	out, n, err := library(fs, prj, "", logger)
 	if err != nil {
 		return 0, err
 	}
-	if len(svgs) == 0 {
-		return 0, errors.New("no SVGs available")
-	}
+	return n, fs.WriteFile(tgt, []byte(out), filesystem.DefaultMode, true)
+}
 
-	out := template(svgs, util.StringDetectLinebreak(svgs[0].Markup))
-	err = writeFile(fs, tgt, out)
+func library(fs filesystem.FileLoader, prj *project.Project, appIcon string, logger util.Logger) (string, int, error) {
+	keys, markup, err := contents(prj, fs, appIcon, logger)
 	if err != nil {
-		return 0, err
+		return "", 0, err
 	}
-
-	return len(svgs), nil
-}
-
-func markup(key string, bytes []byte) (string, error) {
-	orig, _ := cleanMarkup(strings.TrimSpace(string(bytes)), "")
-	if !strings.Contains(orig, "id=\"svg-") {
-		return "", errors.Errorf("no id for SVG [%s]", key)
+	if len(keys) == 0 {
+		return "", 0, errors.New("no SVGs available")
 	}
-	replaced := re.ReplaceAllLiteralString(orig, "")
-	return replaced, nil
-}
-
-func loadSVGs(prj string, fs filesystem.FileLoader, logger util.Logger) (SVGs, error) {
-	files, _ := List(fs, logger)
-	svgs := make(SVGs, 0, len(files))
-	for _, f := range files {
-		s, err := Content(prj, fs, f)
-		if err != nil {
-			return nil, err
-		}
-		key := strings.TrimSuffix(f, util.ExtSVG)
-		mk, err := markup(key, []byte(s))
-		if err != nil {
-			return nil, err
+	svgs := make(SVGs, 0, len(keys))
+	for _, key := range keys {
+		mk := markup[key]
+		if key != appKey || prj.AppIconSource() == "" {
+			mk = cleanMarkup(strings.TrimSpace(mk))
+			if !strings.Contains(mk, `id="svg-`) {
+				return "", 0, errors.Errorf("no id for SVG [%s]", key)
+			}
+			mk = re.ReplaceAllLiteralString(mk, "")
 		}
 		svgs = append(svgs, &SVG{Key: key, Markup: mk})
 	}
-
-	slices.SortFunc(svgs, func(l *SVG, r *SVG) int {
-		return cmp.Compare(l.Key, r.Key)
-	})
-
-	return svgs, nil
-}
-
-func writeFile(fs filesystem.FileLoader, fn string, out string) error {
-	return fs.WriteFile(fn, []byte(out), filesystem.DefaultMode, true)
+	return template(svgs, util.StringDetectLinebreak(svgs[0].Markup)), len(svgs), nil
 }

@@ -45,6 +45,16 @@
       "description": "a full multi-line description of this project",
       "type": "string"
     },
+    "iconSource": {
+      "description": "project-relative path to a standalone app SVG, overriding the icon key",
+      "type": "string",
+      "examples": ["assets/logo.svg"]
+    },
+    "iconOriginalColors": {
+      "description": "preserve the original SVG colors instead of applying the theme's default fill",
+      "type": "boolean",
+      "default": false
+    },
     "ci": {
       "description": "when to run CI",
       "type": "string"

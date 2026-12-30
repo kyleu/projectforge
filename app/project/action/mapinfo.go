@@ -1,6 +1,8 @@
 package action
 
 import (
+	"strings"
+
 	"projectforge.dev/projectforge/app/project"
 	"projectforge.dev/projectforge/app/util"
 )
@@ -65,6 +67,10 @@ func infoFromCfg(proto *project.Project, cfg util.ValueMap) *project.Info {
 		}
 	}
 
+	iconSource := i.IconSource
+	if cfg.HasKey("iconSource") {
+		iconSource = strings.TrimSpace(cfg.GetStringOpt("iconSource"))
+	}
 	return &project.Info{
 		Org:             str("org", i.Org),
 		AuthorID:        authorID,
@@ -97,5 +103,8 @@ func infoFromCfg(proto *project.Project, cfg util.ValueMap) *project.Info {
 		Docs:            docs,
 		Acronyms:        util.StringSplitAndTrim(str("acronyms", util.StringJoin(i.Acronyms, ", ")), ","),
 		ModuleDefs:      md,
+
+		IconSource:         iconSource,
+		IconOriginalColors: cfg.GetBoolOr("iconOriginalColors", i.IconOriginalColors, true),
 	}
 }

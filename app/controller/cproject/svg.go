@@ -29,7 +29,7 @@ func SVGList(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return "", err
 		}
-		icons, contents, err := svg.Contents(prj.Key, pfs, ps.Logger)
+		icons, contents, err := svg.Contents(prj, pfs, ps.Logger)
 		if err != nil {
 			return "", errors.Wrap(err, "unable to list project SVGs")
 		}
@@ -45,7 +45,7 @@ func SVGDetail(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return "", err
 		}
-		content, err := svg.Content(prj.Key, fs, key)
+		content, err := svg.Content(prj, fs, key)
 		if err != nil {
 			return "", errors.Wrap(err, "unable to read SVG ["+key+"]")
 		}
@@ -147,23 +147,18 @@ func SVGSetApp(w http.ResponseWriter, r *http.Request) {
 		if page := HandleLoad(cfg, r.URL, "Generating icons"); page != nil {
 			return controller.Render(r, as, page, ps, "projects", prj.Key, svgBC(prj), "App Icon")
 		}
-		content, err := svg.Content(prj.Key, fs, key)
-		if err != nil {
-			return "", errors.Wrap(err, "unable to read app SVG ["+key+"]")
+		if prj.AppIconSource() != "" {
+			return "", errors.New("clear the custom app icon source before selecting a library icon")
 		}
-		prj.Icon = key
-		err = as.Services.Projects.Save(prj, ps.Logger)
-		if err != nil {
-			return "", errors.Wrap(err, "unable to set project icon ["+key+"]")
-		}
-		err = svg.SetAppIcon(ps.Context, prj, fs, &svg.SVG{Key: key, Markup: content}, ps.Logger)
-		if err != nil {
+		updated := *prj
+		updated.Icon = key
+		if err = svg.RefreshAppIcon(ps.Context, &updated, fs, ps.Logger); err != nil {
 			return "", errors.Wrap(err, "unable to set app icon to ["+key+"]")
 		}
-		_, err = svg.Build(fs, prj, ps.Logger)
-		if err != nil {
-			return "", err
+		if err = as.Services.Projects.Save(&updated, ps.Logger); err != nil {
+			return "", errors.Wrap(err, "unable to save project icon ["+key+"]")
 		}
+		prj.Icon = updated.Icon
 		return controller.FlashAndRedir(true, "set SVG ["+key+"] as app icon", svgPath+prj.Key, ps)
 	})
 }
@@ -182,7 +177,7 @@ func SVGRefreshApp(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return "", err
 		}
-		err = svg.RefreshAppIcon(ps.Context, prj, pfs, ps.Logger)
+		err = svg.RefreshAppIcons(ps.Context, prj, pfs, r.URL.Query().Get("target"), ps.Logger)
 		if err != nil {
 			return "", errors.Wrap(err, "unable to refresh app icon")
 		}

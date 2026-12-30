@@ -52,23 +52,39 @@ func (p *View) StreamBody(qw422016 *qt422016.Writer, as *app.State, ps *cutil.Pa
 	qw422016.N().S(`</div>
       <div class="r">
         <ul>
+          `)
+//line views/vsvg/View.html:23
+	if p.Project.AppIconSource() == "" {
+//line views/vsvg/View.html:23
+		qw422016.N().S(`
           <li><a href="/svg/`)
-//line views/vsvg/View.html:23
-	qw422016.E().S(p.Project.Key)
-//line views/vsvg/View.html:23
-	qw422016.N().S(`/`)
-//line views/vsvg/View.html:23
-	qw422016.E().S(p.SVG.Key)
-//line views/vsvg/View.html:23
-	qw422016.N().S(`/setapp" title="Overwrite the current app icon and favicon assets"><button>Set app icon</button></a></li>
+//line views/vsvg/View.html:24
+		qw422016.E().S(p.Project.Key)
+//line views/vsvg/View.html:24
+		qw422016.N().S(`/`)
+//line views/vsvg/View.html:24
+		qw422016.E().S(p.SVG.Key)
+//line views/vsvg/View.html:24
+		qw422016.N().S(`/setapp" title="Overwrite the current app icon and favicon assets"><button>Set app icon</button></a></li>
+          `)
+//line views/vsvg/View.html:25
+	} else {
+//line views/vsvg/View.html:25
+		qw422016.N().S(`
+          <li>Clear the app icon source in project settings to use a library icon.</li>
+          `)
+//line views/vsvg/View.html:27
+	}
+//line views/vsvg/View.html:27
+	qw422016.N().S(`
           <li class="mt"><a class="link-confirm" href="/svg/`)
-//line views/vsvg/View.html:24
+//line views/vsvg/View.html:28
 	qw422016.E().S(p.Project.Key)
-//line views/vsvg/View.html:24
+//line views/vsvg/View.html:28
 	qw422016.N().S(`/`)
-//line views/vsvg/View.html:24
+//line views/vsvg/View.html:28
 	qw422016.E().S(p.SVG.Key)
-//line views/vsvg/View.html:24
+//line views/vsvg/View.html:28
 	qw422016.N().S(`/remove" title="Remove this icon from the application" data-message="Are you sure you want to remove this icon?"><button>Remove</button></a></li>
         </ul>
       </div>
@@ -77,42 +93,42 @@ func (p *View) StreamBody(qw422016 *qt422016.Writer, as *app.State, ps *cutil.Pa
   <div class="card">
     <h3>Source</h3>
 `)
-//line views/vsvg/View.html:31
+//line views/vsvg/View.html:35
 	out, _ := cutil.FormatLang(p.SVG.Markup, "svg")
 
-//line views/vsvg/View.html:31
+//line views/vsvg/View.html:35
 	qw422016.N().S(`    `)
-//line views/vsvg/View.html:32
+//line views/vsvg/View.html:36
 	qw422016.N().S(out)
-//line views/vsvg/View.html:32
+//line views/vsvg/View.html:36
 	qw422016.N().S(`
   </div>
 `)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 }
 
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 func (p *View) WriteBody(qq422016 qtio422016.Writer, as *app.State, ps *cutil.PageState) {
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	p.StreamBody(qw422016, as, ps)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	qt422016.ReleaseWriter(qw422016)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 }
 
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 func (p *View) Body(as *app.State, ps *cutil.PageState) string {
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	p.WriteBody(qb422016, as, ps)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	qs422016 := string(qb422016.B)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 	return qs422016
-//line views/vsvg/View.html:34
+//line views/vsvg/View.html:38
 }

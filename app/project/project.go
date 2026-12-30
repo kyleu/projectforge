@@ -80,6 +80,13 @@ func (p *Project) ExecSafe() string {
 	return p.Key
 }
 
+func (p *Project) AppIconSource() string {
+	if p.Info == nil {
+		return ""
+	}
+	return p.Info.IconSource
+}
+
 func (p *Project) IconSafe() string {
 	if _, ok := util.SVGLibrary[p.Icon]; ok {
 		return p.Icon

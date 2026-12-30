@@ -61,29 +61,96 @@ func (p *List) StreamBody(qw422016 *qt422016.Writer, as *app.State, ps *cutil.Pa
 //line views/vsvg/List.html:28
 	qw422016.E().S(p.Project.Key)
 //line views/vsvg/List.html:28
-	qw422016.N().S(`/x/refreshapp" title="Rewrites the application icon and all exported forms"><button>Refresh App Icon</button></a>
+	qw422016.N().S(`/x/refreshapp" title="Refresh web, enabled platforms and the SVG library"><button>Refresh All App Icons</button></a>
+      <a href="/svg/`)
+//line views/vsvg/List.html:29
+	qw422016.E().S(p.Project.Key)
+//line views/vsvg/List.html:29
+	qw422016.N().S(`/x/refreshapp?target=web"><button>Web only</button></a>
+      `)
+//line views/vsvg/List.html:30
+	if p.Project.Build != nil {
+//line views/vsvg/List.html:30
+		qw422016.N().S(`
+        `)
+//line views/vsvg/List.html:31
+		if p.Project.Build.Desktop {
+//line views/vsvg/List.html:31
+			qw422016.N().S(`<a href="/svg/`)
+//line views/vsvg/List.html:31
+			qw422016.E().S(p.Project.Key)
+//line views/vsvg/List.html:31
+			qw422016.N().S(`/x/refreshapp?target=desktop"><button>Desktop only</button></a>`)
+//line views/vsvg/List.html:31
+		}
+//line views/vsvg/List.html:31
+		qw422016.N().S(`
+        `)
+//line views/vsvg/List.html:32
+		if p.Project.Build.IOS {
+//line views/vsvg/List.html:32
+			qw422016.N().S(`<a href="/svg/`)
+//line views/vsvg/List.html:32
+			qw422016.E().S(p.Project.Key)
+//line views/vsvg/List.html:32
+			qw422016.N().S(`/x/refreshapp?target=ios"><button>iOS only</button></a>`)
+//line views/vsvg/List.html:32
+		}
+//line views/vsvg/List.html:32
+		qw422016.N().S(`
+        `)
+//line views/vsvg/List.html:33
+		if p.Project.Build.Android {
+//line views/vsvg/List.html:33
+			qw422016.N().S(`<a href="/svg/`)
+//line views/vsvg/List.html:33
+			qw422016.E().S(p.Project.Key)
+//line views/vsvg/List.html:33
+			qw422016.N().S(`/x/refreshapp?target=android"><button>Android only</button></a>`)
+//line views/vsvg/List.html:33
+		}
+//line views/vsvg/List.html:33
+		qw422016.N().S(`
+      `)
+//line views/vsvg/List.html:34
+	}
+//line views/vsvg/List.html:34
+	qw422016.N().S(`
+      `)
+//line views/vsvg/List.html:35
+	if p.Project.AppIconSource() != "" {
+//line views/vsvg/List.html:35
+		qw422016.N().S(`<p>App artwork from <code>`)
+//line views/vsvg/List.html:35
+		qw422016.E().S(p.Project.AppIconSource())
+//line views/vsvg/List.html:35
+		qw422016.N().S(`</code></p>`)
+//line views/vsvg/List.html:35
+	}
+//line views/vsvg/List.html:35
+	qw422016.N().S(`
     </div>
   </div>
   <div class="card">
     <div class="right"><a href="#modal-icon"><button>`)
-//line views/vsvg/List.html:32
+//line views/vsvg/List.html:39
 	components.StreamSVGButton(qw422016, "edit", ps)
-//line views/vsvg/List.html:32
+//line views/vsvg/List.html:39
 	qw422016.N().S(`</button></a></div>
     <h3>Add a new icon</h3>
     <p>
       To add an icon to your application, enter a key from `)
-//line views/vsvg/List.html:35
+//line views/vsvg/List.html:42
 	view.StreamURL(qw422016, "https://icons8.com/line-awesome", "Line Awesome", true, ps)
-//line views/vsvg/List.html:35
+//line views/vsvg/List.html:42
 	qw422016.N().S(`.
       Instead of an icon key, you may also provide a URL to any SVG.
       The SVG will be rewritten with attribution.
     </p>
     <form action="/svg/`)
-//line views/vsvg/List.html:39
+//line views/vsvg/List.html:46
 	qw422016.E().S(p.Project.Key)
-//line views/vsvg/List.html:39
+//line views/vsvg/List.html:46
 	qw422016.N().S(`/x/add" method="get">
       <div class="overflow full-width">
         <table>
@@ -108,64 +175,64 @@ func (p *List) StreamBody(qw422016 *qt422016.Writer, as *app.State, ps *cutil.Pa
     <h3>Current Icons</h3>
     <div class="flex-wrap">
 `)
-//line views/vsvg/List.html:62
+//line views/vsvg/List.html:69
 	for _, k := range p.Keys {
-//line views/vsvg/List.html:62
+//line views/vsvg/List.html:69
 		qw422016.N().S(`      <div class="icon-container">
         <a href="/svg/`)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.E().S(p.Project.Key)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.N().S(`/`)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.E().S(k)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.N().S(`" title="`)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.E().S(k)
-//line views/vsvg/List.html:64
+//line views/vsvg/List.html:71
 		qw422016.N().S(`">
           <div>`)
-//line views/vsvg/List.html:65
+//line views/vsvg/List.html:72
 		qw422016.N().S(strings.ReplaceAll(p.Contents[k], "svg-"+k, "svg-"+k+"_adhoc"))
-//line views/vsvg/List.html:65
+//line views/vsvg/List.html:72
 		qw422016.N().S(`</div>
 `)
-//line views/vsvg/List.html:66
+//line views/vsvg/List.html:73
 		x, y := util.StringCut(k, '@', true)
 
-//line views/vsvg/List.html:67
+//line views/vsvg/List.html:74
 		if y == "" {
-//line views/vsvg/List.html:67
+//line views/vsvg/List.html:74
 			qw422016.N().S(`          <div class="title">`)
-//line views/vsvg/List.html:68
+//line views/vsvg/List.html:75
 			qw422016.E().S(k)
-//line views/vsvg/List.html:68
+//line views/vsvg/List.html:75
 			qw422016.N().S(`</div>
 `)
-//line views/vsvg/List.html:69
+//line views/vsvg/List.html:76
 		} else {
-//line views/vsvg/List.html:69
+//line views/vsvg/List.html:76
 			qw422016.N().S(`          <div>`)
-//line views/vsvg/List.html:70
+//line views/vsvg/List.html:77
 			qw422016.E().S(x)
-//line views/vsvg/List.html:70
+//line views/vsvg/List.html:77
 			qw422016.N().S(`</div>
           <em style="font-size: 75%;">`)
-//line views/vsvg/List.html:71
+//line views/vsvg/List.html:78
 			qw422016.E().S(y)
-//line views/vsvg/List.html:71
+//line views/vsvg/List.html:78
 			qw422016.N().S(`</em>
 `)
-//line views/vsvg/List.html:72
+//line views/vsvg/List.html:79
 		}
-//line views/vsvg/List.html:72
+//line views/vsvg/List.html:79
 		qw422016.N().S(`        </a>
       </div>
 `)
-//line views/vsvg/List.html:75
+//line views/vsvg/List.html:82
 	}
-//line views/vsvg/List.html:75
+//line views/vsvg/List.html:82
 	qw422016.N().S(`    </div>
   </div>
   <div id="modal-icon" class="modal" style="display: none;">
@@ -187,31 +254,31 @@ func (p *List) StreamBody(qw422016 *qt422016.Writer, as *app.State, ps *cutil.Pa
     </div>
   </div>
 `)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 }
 
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 func (p *List) WriteBody(qq422016 qtio422016.Writer, as *app.State, ps *cutil.PageState) {
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	p.StreamBody(qw422016, as, ps)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	qt422016.ReleaseWriter(qw422016)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 }
 
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 func (p *List) Body(as *app.State, ps *cutil.PageState) string {
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	qb422016 := qt422016.AcquireByteBuffer()
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	p.WriteBody(qb422016, as, ps)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	qs422016 := string(qb422016.B)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	qt422016.ReleaseByteBuffer(qb422016)
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 	return qs422016
-//line views/vsvg/List.html:96
+//line views/vsvg/List.html:103
 }

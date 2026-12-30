@@ -13,7 +13,7 @@
       "type": "string"
     },
     "icon": {
-      "description": "one of the SVGs available in ./assets",
+      "description": "SVG key in client/src/svg used for app artwork unless info.iconSource is set",
       "type": "string"
     },
     "exec": {

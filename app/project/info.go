@@ -67,6 +67,9 @@ type Info struct {
 	Docs            Docs              `json:"docs,omitempty"`
 	Acronyms        []string          `json:"acronyms,omitempty"`
 	ModuleDefs      ModuleDefs        `json:"moduleDefs,omitempty"`
+
+	IconSource         string `json:"iconSource,omitzero"`
+	IconOriginalColors bool   `json:"iconOriginalColors,omitzero"`
 }
 
 func (i *Info) SigningIdentityTrimmed() string {

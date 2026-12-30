@@ -57,7 +57,7 @@ This module transforms your web application into a cross-platform desktop applic
 ### Build Process
 
 ```bash
-# Build desktop applications for all platforms
+# Build and run the local desktop application
 ./bin/build/desktop.sh
 
 ```
@@ -65,6 +65,35 @@ This module transforms your web application into a cross-platform desktop applic
 ### Cross-Compilation
 
 Due to platform-specific dependencies and CGO requirements, desktop builds are performed in Docker containers with pre-configured toolchains for each target platform.
+
+## Desktop icons
+
+Enable `build.desktop` and run `projectforge svg mode=refresh target=desktop`
+from the project root with Inkscape and ImageMagick 7 on PATH. This generates
+native assets independently of browser icons. Use `info.iconSource` for a
+standalone SVG such as `assets/logo.svg` and set `info.iconOriginalColors` to
+`true` to preserve its palette.
+
+The release script (`bin/build/desktop.release.sh`) uses the files under
+`tools/desktop/template`.
+
+- **macOS** uses `darwin/icons.icns` in the app bundle and DMG. Missing
+  `background.png` and `background@2x.png` are created at 640×400 and 1280×800.
+  Custom artwork appears above the install icons. Existing backgrounds are
+  preserved. To update them, move both files aside and refresh again.
+- **Windows** uses `windows/icon.ico` for the amd64 desktop executable. The
+  cross-build script runs `x86_64-w64-mingw32-windres` from MinGW when the ICO
+  exists. Plain `go build` and the local debug launcher skip this step.
+- **Linux** packages `linux/icon.png` as `<key>.png` alongside `<key>.desktop`
+  and the executable. To register the launcher, install the executable on PATH,
+  the PNG under `~/.local/share/icons/hicolor/512x512/apps/`, and the desktop
+  file under `~/.local/share/applications/`. The ZIP does not install these
+  files automatically.
+
+The Windows and Linux release paths still work without the new assets. Neither
+path sets a running WebView's window icon explicitly. For existing projects,
+update the module's build scripts and DMG layout once with Project Forge
+`generate` before packaging. Icon refresh alone only produces artwork.
 
 ## Supported Platforms
 

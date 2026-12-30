@@ -126,6 +126,8 @@
       {%= edit.StringTable("sourcecode", "", "Source Code", info.Sourcecode, 5, project.Helpers["sourcecode"]...) %}
       {%= edit.StringTable("summary", "", "Summary", info.Summary, 5, project.Helpers["summary"]...) %}
       {%= edit.TextareaTable("description", "", "Description", 8, info.Description, 5, project.Helpers["description"]...) %}
+      {%= edit.StringTable("iconSource", "", "App icon source", info.IconSource, 5, project.Helpers["iconSource"]...) %}
+      {%= edit.BoolTable("iconOriginalColors", "Keep original icon colors", info.IconOriginalColors, 5) %}
       {%= edit.SelectTable("ci", "", "CI", info.CI, []string{"all", "tags", "versions", ""}, []string{"All pushes", "All tags", "Version tags", "No CI"}, 5, project.Helpers["ci"]...) %}
       {%= edit.StringTable("homebrew", "", "Homebrew", info.Homebrew, 5, project.Helpers["homebrew"]...) %}
       {%- if prj.HasModule("notarize") || prj.HasModule("desktop") || prj.HasModule("ios") -%}

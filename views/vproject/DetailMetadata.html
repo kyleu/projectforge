@@ -55,6 +55,14 @@
           <td>{%s info.Description %}</td>
         </tr>
         <tr>
+          <th>App icon source</th>
+          <td>{% if info.IconSource == "" %}SVG library{% else %}{%s info.IconSource %}{% endif %}</td>
+        </tr>
+        <tr>
+          <th>App icon colors</th>
+          <td>{% if info.IconOriginalColors %}Original{% else %}Theme{% endif %}</td>
+        </tr>
+        <tr>
           <th>CI</th>
           <td>{%s info.CI %}</td>
         </tr>

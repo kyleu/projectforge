@@ -25,7 +25,14 @@
     <h3>SVG icons</h3>
     <div class="mt">
       <a href="/svg/{%s p.Project.Key %}/x/build" title="Writes [svg.go], containing the contents of all SVGs"><button>Rebuild</button></a>
-      <a href="/svg/{%s p.Project.Key %}/x/refreshapp" title="Rewrites the application icon and all exported forms"><button>Refresh App Icon</button></a>
+      <a href="/svg/{%s p.Project.Key %}/x/refreshapp" title="Refresh web, enabled platforms and the SVG library"><button>Refresh All App Icons</button></a>
+      <a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=web"><button>Web only</button></a>
+      {% if p.Project.Build != nil %}
+        {% if p.Project.Build.Desktop %}<a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=desktop"><button>Desktop only</button></a>{% endif %}
+        {% if p.Project.Build.IOS %}<a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=ios"><button>iOS only</button></a>{% endif %}
+        {% if p.Project.Build.Android %}<a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=android"><button>Android only</button></a>{% endif %}
+      {% endif %}
+      {% if p.Project.AppIconSource() != "" %}<p>App artwork from <code>{%s p.Project.AppIconSource() %}</code></p>{% endif %}
     </div>
   </div>
   <div class="card">

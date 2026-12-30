@@ -139,7 +139,21 @@ zip -r "{{{ .Key }}}_${TGT}_darwin_all_desktop.zip" "./{{{ .Name }}}.app"
 
 # linux
 echo "building Linux zip..."
-zip "{{{ .Key }}}_${TGT}_linux_amd64_desktop.zip" "./{{{ .Key }}}"
+linux_files=("./{{{ .Key }}}")
+if [[ -f template/linux/icon.png ]]; then
+  cp template/linux/icon.png "./{{{ .Key }}}.png"
+  cat > "./{{{ .Key }}}.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name={{{ .Name }}}
+Exec={{{ .Key }}}
+Icon={{{ .Key }}}
+Terminal=false
+Categories=Utility;
+EOF
+  linux_files+=("./{{{ .Key }}}.png" "./{{{ .Key }}}.desktop")
+fi
+zip "{{{ .Key }}}_${TGT}_linux_amd64_desktop.zip" "${linux_files[@]}"
 
 #windows
 echo "building Windows zip..."
