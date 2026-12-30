@@ -20,7 +20,7 @@ func FileLoader(mods []string, src file.Files, tgt filesystem.FileLoader, ignore
 		p := s.FullPath()
 		t, _ := tgt.Stat(p)
 
-		skip := false
+		skip := slices.Contains(ignoredFiles, p)
 		var tgtFile *file.File
 		if t != nil {
 			b, err := tgt.ReadFile(p)
@@ -29,9 +29,6 @@ func FileLoader(mods []string, src file.Files, tgt filesystem.FileLoader, ignore
 			}
 
 			tgtFile = file.NewFile(p, t.Mode, b)
-			if slices.Contains(ignoredFiles, tgtFile.FullPath()) {
-				skip = true
-			}
 			if strings.Contains(s.Content, file.GenerateOncePattern) {
 				skip = true
 			}
