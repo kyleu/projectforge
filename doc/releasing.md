@@ -1,59 +1,69 @@
-# Releasing
+# Releasing Project Forge
 
-Project Forge uses `goreleaser` to create build artifacts.
+The [GoReleaser configuration](../tools/release/.goreleaser.yml) defines ZIP archives for macOS, Linux, and Windows, including amd64 and arm64 builds and a universal macOS executable.
 
-You can release to GitHub using `./bin/build/release.sh`, or test the release by running `./bin/build/release-test.sh`.
+## Check a snapshot
 
-Your releases are available at https://github.com/kyleu/projectforge/releases
+Follow the [development setup](contributing.md#setup) and install GoReleaser. Run these commands from the repository root. The snapshot command cleans `build/dist/` before writing new artifacts.
 
-### Checksums
+```sh
+npm --prefix client run build
+make build
+npm --prefix client test
+GOEXPERIMENT=jsonv2 go test ./...
+./bin/build/release-test.sh
+```
 
-All release binaries are checksummed, available in `checksums.txt` in the root of the release
+Check the archives in `build/dist/` against `checksums.txt`. Extract and run the packaged executable on each target.
 
-### Changelog
+<!-- $PF_SECTION_START(verification)$ -->
+<!-- $PF_SECTION_END(verification)$ -->
 
-A changelog will be created based on the commit history, including all authors and messages
+## Publish
 
-### Docker Images
+Verify the version, clean worktree, generated files, and release credentials. The [tag helper](scripts.md#packaging) pushes commits and tags. Check the release workflow before pushing a tag or publishing manually.
 
-Multiple Docker images will be created. The main image is `ghcr.io/kyleu/projectforge/x.x.x`, and a debug image is provided at `ghcr.io/kyleu/projectforge/x.x.x-debug` that includes `delve` for debugging
+<!-- $PF_SECTION_START(workflow)$ -->
+<!-- $PF_SECTION_END(workflow)$ -->
+
+`./bin/build/release.sh` cleans the output directory and publishes a [GitHub release](https://github.com/kyleu/projectforge/releases) with draft mode off. The release includes checksums and a `projectforge_<version>_source.zip` source archive. GoReleaser uses GitHub for the changelog.
+
+### Docker images
+
+Pull `ghcr.io/kyleu/projectforge:latest` or `ghcr.io/kyleu/projectforge:latest-debug`. Versioned tags use the release version without the leading `v`, with `-debug` for the debug image.
 
 ### Homebrew
 
-Packages for macOS and Linux will be pushed to Homebrew at `kyleu/homebrew-kyleu`
+GoReleaser publishes a cask to `kyleu/homebrew-kyleu`.
 
-### NFPMS
+### Linux packages
 
-The build will produce `apk`, `deb`, and `rpm` packages for each supported Linux architecture
+GoReleaser builds APK, DEB, and RPM packages with nFPM.
 
 ### Notarization
 
-Release binaries for macOS and iOS are notarized using Apple Notarization services
+The macOS build runs `./tools/notarize/notarize.sh`.
 
 ### Signing
 
-Release binaries and the checksum file are signed using `gpg`
+GoReleaser signs the checksum file.
 
 ### Snapcraft
 
-The build will produce `snap` packages for each supported Linux architecture
+The build produces Snap packages. Publishing them is a separate step.
 
-### Source Code
+### Desktop build
 
-The source code will be bundled in the release, available as `projectforge_x.x.x_source.zip`
+The release hook runs `./bin/build/desktop.release.sh` to package the server and web view.
 
-### Universal Binaries
+### Mobile build
 
-A universal macOS app will be created, containing the complete app for x86-64 and ARM
+- `./bin/build/android.sh` builds the Android application.
+- `./bin/build/ios.sh` builds the iOS application.
 
-### Desktop Build
+### Web build
 
-A standalone desktop application, bundling the server and a web view, will be built for Linux, macOS, and Windows
+The release hook runs `./bin/build/wasmrelease.sh` to build the WebAssembly package.
 
-### Mobile Build
-
-A standalone mobile app, bundling the server and a web view, will be built for Android and iOS
-
-### Web Build
-
-The server is compiled to WASM and available as a WebAssembly module
+<!-- $PF_SECTION_START(distribution)$ -->
+<!-- $PF_SECTION_END(distribution)$ -->

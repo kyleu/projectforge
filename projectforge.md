@@ -1,9 +1,13 @@
-This project was built with help from [Project Forge](https://projectforge.dev)
+# Project Forge
 
-Project Forge helps you build and maintain feature-rich applications written in the Go programming language.
-Some files in this project (like this one) are managed by Project Forge; feel free to modify them as you see fit, Project Forge will figure it out.
+[Project Forge](https://projectforge.dev) manages shared files for Project Forge. The Go module is `projectforge.dev/projectforge`. Edit [project configuration](.projectforge/project.json) and [export definitions](.projectforge/export/) at their source.
 
-The following modules were used to build this project:
+Keep project-specific edits between matching `PF_SECTION_START` and `PF_SECTION_END` markers. Preserve the markers when editing. For a file maintained entirely in this repository, add its path to `info.ignoredFiles` in the project configuration.
+
+<!-- $PF_SECTION_START(project)$ -->
+<!-- $PF_SECTION_END(project)$ -->
+
+## Modules
 
 - [android](./doc/module/android.md)
 - [core](./doc/module/core.md)

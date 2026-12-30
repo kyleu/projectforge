@@ -3,8 +3,10 @@
 This directory contains quicktemplate functions for various form input components used throughout {{{ .Name }}}.
 All functions are defined as quicktemplate components in `.html` files.
 
-## AnyByType.html
+Run `./bin/templates.sh` from the repository root after editing the templates. Use the [view helpers](../view/README.md) for read-only output.
 {{{ if .HasModule "types" }}}
+## AnyByType.html
+
 ### Type Dispatch Functions
 - `AnyByType(key string, id string, x any, t *types.Wrapped)` - Routes to appropriate edit component based on type
 - `Default(key string, id string, x any, t types.Type)` - Fallback handler for unhandled types
@@ -73,12 +75,12 @@ All functions are defined as quicktemplate components in `.html` files.
 - `Int(key string, id string, value any, placeholder ...string)` - Integer number input
 - `IntVertical(key string, id string, title string, value int, indent int, help ...string)` - Vertical layout integer input
 - `IntTable(key string, id string, title string, value int, indent int, help ...string)` - Table row integer input
-
+{{{ if .HasModule "types" }}}
 ## Option.html
 
 ### Optional Type Components
 - `Option(key string, id string, x any, t *types.Option)` - Handles optional/nullable types with null button
-{{{ if .HasModule "richedit" }}}
+{{{ end }}}{{{ if .HasModule "richedit" }}}
 ## RichEdit.html
 
 ### Rich Editor Components

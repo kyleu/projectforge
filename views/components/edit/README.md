@@ -3,6 +3,8 @@
 This directory contains quicktemplate functions for various form input components used throughout Project Forge.
 All functions are defined as quicktemplate components in `.html` files.
 
+Run `./bin/templates.sh` from the repository root after editing the templates. Use the [view helpers](../view/README.md) for read-only output.
+
 ## AnyByType.html
 
 ### Type Dispatch Functions

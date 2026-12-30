@@ -1,25 +1,40 @@
-# Scripts
+# Development scripts
 
-There's a variety of shell scripts available in `./bin`. Here's a few of them:
+Run from the repository root. [Contributing](contributing.md) covers initial setup and the build sequence.
 
-- `bootstrap.sh`: Downloads and installs the Go libraries and tools needed in other scripts{{{ if .HasModule "android" }}}
-- `build/android.sh`: Builds the Android library and application{{{ end }}}
-- `build/build.sh`: Builds the app (or just use make build)
-- `build/client.sh`: Uses `esbuild` to compile the scripts in `client`
-- `build/client-watch.sh`: Builds the TypeScript resources, then watches for changes via `watchexec`{{{ if .BuildDesktop }}}
-- `build/desktop.sh`: Uses `tools/desktop` to build a desktop application
-- `build/desktop-release.sh`: Meant to be run as part of the release process, builds desktop apps{{{ end }}}{{{ if .HasModule "ios" }}}
-- `build/ios.sh`: Builds the iOS framework and application{{{ end }}}
-- `build/release.sh`: Runs `goreleaser`
-- `build/release-test.sh`: Runs `goreleaser` in test mode
-- `check.sh`: Runs code statistics, checks for outdated dependencies, then runs linters
-- `dev.sh`: Starts the app, reloading on changes
-- `format.sh`: Formatting code from all projects
-- `tag.sh`: Tags the git repo using the first argument or the incremented minor version
-- `templates.sh`: Builds all the templates using quicktemplate, skipping if unchanged
-- `test.sh`: Runs all the tests
-- `util/view-binary-size.sh`: Visualizes space usage for the release binary
-- `util/view-cpu-profile.sh`: Starts a `pprof` server using the (previously-recorded) CPU profile at `./tmp/cpu.pprof`
-- `util/view-go-deps.sh`: Uses `gomod` to visualize the module graph
-- `util/view-mem-profile.sh`: Starts a `pprof` server using the (previously-recorded) heap dump at `./tmp/mem.pprof`
-- `workspace.sh`: Loads `dev.sh` and `client-watch.sh` in a split window. Requires iTerm
+## Build and reload
+
+| Command | What it does |
+| --- | --- |
+| `./bin/bootstrap.sh` | Installs Air, qtc, gotestsum, gofumpt, go-cover-treemap, and Delve{{{ if .BuildMobile }}} plus gomobile and gobind{{{ end }}}. |
+| `./bin/templates.sh` | Compiles changed quicktemplate directories under `views/`{{{ if .HasModule "database" }}} and `queries/`{{{ end }}}. Pass `force` to ignore cached hashes. |
+| `npm --prefix client run build` | Typechecks and bundles client assets. |
+| `./bin/build/client.sh` | Runs the bundler without typechecking. |
+| `./bin/build/client-watch.sh` | Uses watchexec to rerun the bundler for CSS, TS and TSX changes. |
+| `make build` | Regenerates templates and builds `build/debug/{{{ .Exec }}}`. |
+| `make build-release` | Builds a stripped local binary in `build/release/`. `./bin/build/build.sh linux arm64` also sets the target and moves the result to `build/linux/arm64/`. |
+| `./bin/dev.sh` | Loads development settings, runs template generation and `go mod tidy`, then starts [Air](../.air.toml). Air excludes `client/`. |
+| `./bin/workspace.sh` | Runs the dev server and client watcher in split panes in iTerm2. |
+
+## Check changes
+
+- `./bin/test.sh` runs gotestsum with the race detector over `./app/...`. Pass `-c` to clear the test cache or `-w` to watch. Use `GOEXPERIMENT=jsonv2 go test ./...` for the whole module.
+- `./bin/check.sh` runs golangci-lint. `./bin/format.sh` runs gofumpt, skipping compiled templates.
+- `./bin/test-client.sh` runs client tests. `./bin/check-client.sh` typechecks and lints.
+
+## Inspect a build
+
+- `./bin/util/view-binary-size.sh` runs `go tool nm -size` on a release build and writes `tmp/nm.txt`.
+- `./bin/util/view-cpu-profile.sh` and `./bin/util/view-mem-profile.sh` open recorded profiles from `tmp/cpu.pprof` and `tmp/mem.pprof` in pprof.
+- `./bin/util/view-go-deps.sh` uses gomod and Graphviz to draw the dependency graph in `tmp/deps.svg`.
+
+## Packaging
+
+- `./bin/build/release-test.sh` builds a local [GoReleaser snapshot](releasing.md). `./bin/build/release.sh` publishes a release. Both clean `build/dist/`.
+- `./bin/tag.sh --dry-run` previews a version after checking the worktree and fetching tags. Without `--dry-run` the script builds, stages changes, commits, tags, and pushes. The default increments the final version component.{{{ if .HasModule "android" }}}
+- `./bin/build/android.sh` builds the Android library and application.{{{ end }}}{{{ if .BuildDesktop }}}
+- `./bin/build/desktop.sh` builds the desktop application. The release hook runs `./bin/build/desktop.release.sh`.{{{ end }}}{{{ if .HasModule "ios" }}}
+- `./bin/build/ios.sh` builds the iOS framework and application.{{{ end }}}
+
+<!-- $PF_SECTION_START(project)$ -->
+<!-- $PF_SECTION_END(project)$ -->
