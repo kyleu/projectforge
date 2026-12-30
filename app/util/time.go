@@ -9,6 +9,10 @@ import (
 	"github.com/samber/lo"
 )
 
+func TimeEqual(a, b *time.Time) bool {
+	return a == b || (a != nil && b != nil && a.Equal(*b))
+}
+
 func TimeTruncate(t *time.Time) *time.Time {
 	if t == nil {
 		return nil

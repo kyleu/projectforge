@@ -11,6 +11,11 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testTwo = "two"
+	testHi  = "hi"
+)
+
 const xmlOK = "ok"
 
 type xmlThing struct {
@@ -21,23 +26,23 @@ type xmlThing struct {
 func TestTOMLAndXML(t *testing.T) {
 	t.Parallel()
 
-	src := map[string]any{"a": 1, "b": "two"}
+	src := map[string]any{"a": 1, "b": testTwo}
 	msg := util.ToTOML(src)
 	if msg == "" {
 		t.Fatalf("expected toml output")
 	}
 	var out util.ValueMap
-	if err := util.FromTOML([]byte(msg), &out); err != nil || out["b"] != "two" {
+	if err := util.FromTOML([]byte(msg), &out); err != nil || out["b"] != testTwo {
 		t.Fatalf("unexpected toml parse: %v %v", out, err)
 	}
 
-	x := xmlThing{Name: "hi"}
+	x := xmlThing{Name: testHi}
 	xmlStr, err := util.ToXML(x)
 	if err != nil || !strings.Contains(xmlStr, "<thing>") {
 		t.Fatalf("unexpected xml output: %v %q", err, xmlStr)
 	}
 	var decoded xmlThing
-	if err := util.FromXML([]byte(xmlStr), &decoded); err != nil || decoded.Name != "hi" {
+	if err := util.FromXML([]byte(xmlStr), &decoded); err != nil || decoded.Name != testHi {
 		t.Fatalf("unexpected xml decode: %v %v", decoded, err)
 	}
 

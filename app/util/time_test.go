@@ -11,6 +11,19 @@ import (
 
 const neverStr = "<never>"
 
+func TestTimeEqual(t *testing.T) {
+	t.Parallel()
+	a := time.Unix(123, 0).UTC()
+	b := a.In(time.FixedZone("offset", 3600))
+	c := a.Add(time.Nanosecond)
+	if !util.TimeEqual(nil, nil) || !util.TimeEqual(&a, &b) {
+		t.Error("matching instants or two absent timestamps should be equal")
+	}
+	if util.TimeEqual(nil, &a) || util.TimeEqual(&a, nil) || util.TimeEqual(&a, &c) {
+		t.Error("mismatched timestamps should differ")
+	}
+}
+
 func TestTimeTruncate(t *testing.T) {
 	t.Parallel()
 

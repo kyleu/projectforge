@@ -6,22 +6,40 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testCat          = "cat"
+	testCats         = "cats"
+	testDog          = "dog"
+	testDogs         = "dogs"
+	testChild        = "child"
+	testChildren     = "children"
+	testGoose        = "goose"
+	testGeese        = "geese"
+	testMan          = "man"
+	testMen          = "men"
+	upperClass       = "CLASS"
+	pluralUpperClass = "CLASSes"
+	testOx           = "ox"
+	testOxen         = "oxen"
+	testAs           = "as"
+)
+
 //nolint:paralleltest
 func TestStringToPlural(t *testing.T) {
 	tests := []struct {
 		input    string
 		expected string
 	}{
-		{"cat", "cats"},
-		{"dog", "dogs"},
-		{"child", "children"},
-		{"goose", "geese"},
-		{"man", "men"},
-		{"CLASS", "CLASSes"},
+		{testCat, testCats},
+		{testDog, testDogs},
+		{testChild, testChildren},
+		{testGoose, testGeese},
+		{testMan, testMen},
+		{upperClass, pluralUpperClass},
 		{"BUS", "BUSes"},
 		{"PASS", "PASSes"},
-		{"ox", "oxen"},
-		{"a", "as"},
+		{testOx, testOxen},
+		{"a", testAs},
 	}
 
 	for _, tt := range tests {
@@ -39,14 +57,14 @@ func TestStringToSingular(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{"cats", "cat"},
-		{"dogs", "dog"},
-		{"children", "child"},
-		{"geese", "goose"},
-		{"men", "man"},
+		{testCats, testCat},
+		{testDogs, testDog},
+		{testChildren, testChild},
+		{testGeese, testGoose},
+		{testMen, testMan},
 		{"classes", "class"},
-		{"oxen", "ox"},
-		{"as", "a"},
+		{testOxen, testOx},
+		{testAs, "a"},
 	}
 
 	for _, tt := range tests {
@@ -65,11 +83,11 @@ func TestStringForms(t *testing.T) {
 		expectedSing   string
 		expectedPlural string
 	}{
-		{"cat", "cat", "cats"},
-		{"dogs", "dog", "dogs"},
-		{"children", "child", "children"},
-		{"geese", "goose", "geese"},
-		{"CLASS", "CLASS", "CLASSes"},
+		{testCat, testCat, testCats},
+		{testDogs, testDog, testDogs},
+		{testChildren, testChild, testChildren},
+		{testGeese, testGoose, testGeese},
+		{upperClass, upperClass, pluralUpperClass},
 	}
 
 	for _, tt := range tests {
@@ -88,12 +106,12 @@ func TestStringPlural(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{1, "cat", "1 cat"},
-		{2, "dog", "2 dogs"},
-		{0, "child", "0 children"},
-		{-1, "goose", "-1 goose"},
-		{5, "man", "5 men"},
-		{3, "CLASS", "3 CLASSes"},
+		{1, testCat, "1 cat"},
+		{2, testDog, "2 dogs"},
+		{0, testChild, "0 children"},
+		{-1, testGoose, "-1 goose"},
+		{5, testMan, "5 men"},
+		{3, upperClass, "3 CLASSes"},
 	}
 
 	for _, tt := range tests {

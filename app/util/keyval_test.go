@@ -8,12 +8,19 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testInt     = "int"
+	testNameKey = "name"
+	testZebra   = "zebra"
+	titleBanana = "Banana"
+)
+
 func TestKeyVal_String(t *testing.T) {
 	t.Parallel()
 
 	t.Run("formats correctly", func(t *testing.T) {
 		t.Parallel()
-		kv := util.KeyVal[string]{Key: "name", Val: "value"}
+		kv := util.KeyVal[string]{Key: testNameKey, Val: testValue}
 		result := kv.String()
 		if result != "name: value" {
 			t.Errorf("expected 'name: value', got '%s'", result)
@@ -83,7 +90,7 @@ func TestKeyTypeDesc_String(t *testing.T) {
 
 	t.Run("formats correctly", func(t *testing.T) {
 		t.Parallel()
-		ktd := util.KeyTypeDesc{Key: "name", Type: "string"}
+		ktd := util.KeyTypeDesc{Key: testNameKey, Type: testString}
 		result := ktd.String()
 		if result != "name (string)" {
 			t.Errorf("expected 'name (string)', got '%s'", result)
@@ -96,9 +103,9 @@ func TestKeyTypeDesc_Array(t *testing.T) {
 
 	t.Run("returns array with replaced key", func(t *testing.T) {
 		t.Parallel()
-		ktd := util.KeyTypeDesc{Key: "{key}.field", Type: "string", Description: "Field for {key}"}
+		ktd := util.KeyTypeDesc{Key: "{key}.field", Type: testString, Description: "Field for {key}"}
 		result := ktd.Array("user")
-		if result[0] != "`user.field`" || result[1] != "string" || result[2] != "Field for user" {
+		if result[0] != "`user.field`" || result[1] != testString || result[2] != "Field for user" {
 			t.Errorf("unexpected array: %v", result)
 		}
 	})
@@ -109,8 +116,8 @@ func TestKeyTypeDesc_Matches(t *testing.T) {
 
 	t.Run("matches same key", func(t *testing.T) {
 		t.Parallel()
-		ktd1 := &util.KeyTypeDesc{Key: "name"}
-		ktd2 := &util.KeyTypeDesc{Key: "name"}
+		ktd1 := &util.KeyTypeDesc{Key: testNameKey}
+		ktd2 := &util.KeyTypeDesc{Key: testNameKey}
 		if !ktd1.Matches(ktd2) {
 			t.Error("expected match")
 		}
@@ -118,7 +125,7 @@ func TestKeyTypeDesc_Matches(t *testing.T) {
 
 	t.Run("does not match different key", func(t *testing.T) {
 		t.Parallel()
-		ktd1 := &util.KeyTypeDesc{Key: "name"}
+		ktd1 := &util.KeyTypeDesc{Key: testNameKey}
 		ktd2 := &util.KeyTypeDesc{Key: "other"}
 		if ktd1.Matches(ktd2) {
 			t.Error("expected no match")
@@ -132,8 +139,8 @@ func TestKeyTypeDescs_Strings(t *testing.T) {
 	t.Run("returns strings", func(t *testing.T) {
 		t.Parallel()
 		ktds := util.KeyTypeDescs{
-			{Key: "a", Type: "int"},
-			{Key: "b", Type: "string"},
+			{Key: "a", Type: testInt},
+			{Key: "b", Type: testString},
 		}
 		strs := ktds.Strings()
 		if len(strs) != 2 || strs[0] != "a (int)" || strs[1] != "b (string)" {
@@ -148,12 +155,12 @@ func TestKeyTypeDescs_Sort(t *testing.T) {
 	t.Run("sorts by key", func(t *testing.T) {
 		t.Parallel()
 		ktds := util.KeyTypeDescs{
-			{Key: "zebra", Type: "string"},
-			{Key: "apple", Type: "string"},
-			{Key: "Banana", Type: "string"},
+			{Key: testZebra, Type: testString},
+			{Key: testApple, Type: testString},
+			{Key: titleBanana, Type: testString},
 		}
 		sorted := ktds.Sort()
-		if sorted[0].Key != "apple" || sorted[1].Key != "Banana" || sorted[2].Key != "zebra" {
+		if sorted[0].Key != testApple || sorted[1].Key != titleBanana || sorted[2].Key != testZebra {
 			t.Errorf("unexpected sort order: %v", sorted)
 		}
 	})
@@ -165,8 +172,8 @@ func TestKeyTypeDescs_Array(t *testing.T) {
 	t.Run("returns sorted array", func(t *testing.T) {
 		t.Parallel()
 		ktds := util.KeyTypeDescs{
-			{Key: "z", Type: "int", Description: "Z"},
-			{Key: "a", Type: "string", Description: "A"},
+			{Key: "z", Type: testInt, Description: "Z"},
+			{Key: "a", Type: testString, Description: "A"},
 		}
 		result := ktds.Array("test")
 		if len(result) != 2 || result[0][0] != "`a`" || result[1][0] != "`z`" {

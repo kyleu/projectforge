@@ -87,7 +87,7 @@ func ParseBool(r any, path string, allowEmpty bool) (bool, error) {
 		}
 		return false, nil
 	default:
-		return false, invalidTypeError(path, "bool", t)
+		return false, invalidTypeError(path, KeyBool, t)
 	}
 }
 
@@ -108,7 +108,7 @@ func ParseFloat(r any, path string, allowEmpty bool) (float64, error) {
 		}
 		return 0, nil
 	default:
-		return 0, invalidTypeError(path, "float", t)
+		return 0, invalidTypeError(path, KeyFloat, t)
 	}
 }
 
@@ -143,7 +143,7 @@ func ParseInt(r any, path string, allowEmpty bool) (int, error) {
 		}
 		return 0, nil
 	default:
-		return 0, invalidTypeError(path, "int", t)
+		return 0, invalidTypeError(path, KeyInt, t)
 	}
 }
 
@@ -223,7 +223,7 @@ func ParseInt64(r any, path string, allowEmpty bool) (int64, error) {
 		}
 		return 0, nil
 	default:
-		return 0, invalidTypeError(path, "int", t)
+		return 0, invalidTypeError(path, KeyInt, t)
 	}
 }
 
@@ -439,7 +439,7 @@ func ParseUUID(r any, path string, allowEmpty bool) (*uuid.UUID, error) {
 		}
 		return nil, nil
 	default:
-		return nil, invalidTypeError(path, "uuid", t)
+		return nil, invalidTypeError(path, KeyUUID, t)
 	}
 }
 

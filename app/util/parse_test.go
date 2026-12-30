@@ -9,6 +9,15 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testText                 = "test"
+	testNilWithAllowEmpty    = "nil with allowEmpty"
+	testNilWithoutAllowEmpty = "nil without allowEmpty"
+	testValidString          = "valid string"
+	testInvalidString        = "invalid string"
+	testNotAUuid             = "not-a-uuid"
+)
+
 type parseTest[T any] struct {
 	name       string
 	input      any
@@ -21,13 +30,13 @@ type parseTest[T any] struct {
 func TestParseBool(t *testing.T) {
 	t.Parallel()
 	tests := []parseTest[bool]{
-		{"valid bool true", true, "test", false, true, false},
-		{"valid bool false", false, "test", false, false, false},
-		{"valid string true", "true", "test", false, true, false},
-		{"valid string false", "false", "test", false, false, false},
-		{"nil with allowEmpty", nil, "test", true, false, false},
-		{"nil without allowEmpty", nil, "test", false, false, true},
-		{"invalid type", 123, "test", false, false, true},
+		{"valid bool true", true, testText, false, true, false},
+		{"valid bool false", false, testText, false, false, false},
+		{"valid string true", trueText, testText, false, true, false},
+		{"valid string false", "false", testText, false, false, false},
+		{testNilWithAllowEmpty, nil, testText, true, false, false},
+		{testNilWithoutAllowEmpty, nil, testText, false, false, true},
+		{"invalid type", 123, testText, false, false, true},
 	}
 
 	for _, tt := range tests {
@@ -48,14 +57,14 @@ func TestParseBool(t *testing.T) {
 func TestParseInt64(t *testing.T) {
 	t.Parallel()
 	tests := []parseTest[int64]{
-		{"valid int", 42, "test", false, 42, false},
-		{"valid int32", int32(42), "test", false, 42, false},
-		{"valid int64", int64(42), "test", false, 42, false},
-		{"valid float64", 42.0, "test", false, 42, false},
-		{"valid string", "42", "test", false, 42, false},
-		{"invalid string", "not a number", "test", false, 0, true},
-		{"nil with allowEmpty", nil, "test", true, 0, false},
-		{"nil without allowEmpty", nil, "test", false, 0, true},
+		{"valid int", 42, testText, false, 42, false},
+		{"valid int32", int32(42), testText, false, 42, false},
+		{"valid int64", int64(42), testText, false, 42, false},
+		{"valid float64", 42.0, testText, false, 42, false},
+		{testValidString, test42, testText, false, 42, false},
+		{testInvalidString, "not a number", testText, false, 0, true},
+		{testNilWithAllowEmpty, nil, testText, true, 0, false},
+		{testNilWithoutAllowEmpty, nil, testText, false, 0, true},
 	}
 
 	for _, tt := range tests {
@@ -77,11 +86,11 @@ func TestParseTime(t *testing.T) {
 	t.Parallel()
 	now := util.TimeCurrent()
 	tests := []parseTest[*time.Time]{
-		{"valid time", now, "test", false, &now, false},
-		{"valid pointer", &now, "test", false, &now, false},
-		{"invalid string", "not a time", "test", false, nil, true},
-		{"nil with allowEmpty", nil, "test", true, nil, false},
-		{"nil without allowEmpty", nil, "test", false, nil, true},
+		{"valid time", now, testText, false, &now, false},
+		{"valid pointer", &now, testText, false, &now, false},
+		{testInvalidString, "not a time", testText, false, nil, true},
+		{testNilWithAllowEmpty, nil, testText, true, nil, false},
+		{testNilWithoutAllowEmpty, nil, testText, false, nil, true},
 	}
 
 	for _, tt := range tests {
@@ -105,12 +114,12 @@ func TestParseUUID(t *testing.T) {
 	t.Parallel()
 	validUUID := uuid.New()
 	tests := []parseTest[*uuid.UUID]{
-		{"valid UUID", validUUID, "test", false, &validUUID, false},
-		{"valid UUID pointer", &validUUID, "test", false, &validUUID, false},
-		{"valid string", validUUID.String(), "test", false, &validUUID, false},
-		{"invalid string", "not-a-uuid", "test", false, nil, true},
-		{"nil with allowEmpty", nil, "test", true, nil, false},
-		{"nil without allowEmpty", nil, "test", false, nil, true},
+		{"valid UUID", validUUID, testText, false, &validUUID, false},
+		{"valid UUID pointer", &validUUID, testText, false, &validUUID, false},
+		{testValidString, validUUID.String(), testText, false, &validUUID, false},
+		{testInvalidString, testNotAUuid, testText, false, nil, true},
+		{testNilWithAllowEmpty, nil, testText, true, nil, false},
+		{testNilWithoutAllowEmpty, nil, testText, false, nil, true},
 	}
 
 	for _, tt := range tests {
@@ -132,15 +141,15 @@ func TestParseUUID(t *testing.T) {
 
 func TestParseMap(t *testing.T) {
 	t.Parallel()
-	validMap := util.ValueMap{"key": "value"}
+	validMap := util.ValueMap{"key": testValue}
 	tests := []parseTest[util.ValueMap]{
-		{"valid map", validMap, "test", false, validMap, false},
-		{"empty map not allowed", util.ValueMap{}, "test", false, nil, true},
-		{"empty map allowed", util.ValueMap{}, "test", true, util.ValueMap{}, false},
-		{"valid JSON string", `{"key":"value"}`, "test", false, validMap, false},
-		{"invalid JSON string", "not-json", "test", false, nil, true},
-		{"nil with allowEmpty", nil, "test", true, nil, false},
-		{"nil without allowEmpty", nil, "test", false, nil, true},
+		{"valid map", validMap, testText, false, validMap, false},
+		{"empty map not allowed", util.ValueMap{}, testText, false, nil, true},
+		{"empty map allowed", util.ValueMap{}, testText, true, util.ValueMap{}, false},
+		{"valid JSON string", `{"key":"value"}`, testText, false, validMap, false},
+		{"invalid JSON string", "not-json", testText, false, nil, true},
+		{testNilWithAllowEmpty, nil, testText, true, nil, false},
+		{testNilWithoutAllowEmpty, nil, testText, false, nil, true},
 	}
 
 	for _, tt := range tests {

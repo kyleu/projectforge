@@ -11,10 +11,19 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testH1       = "h1"
+	testH2       = "h2"
+	invalidCSV   = "a,\"b"
+	testError    = "error"
+	errorHeading = "Error"
+	testMessage  = "Message"
+)
+
 type testCSV struct{}
 
 func (t testCSV) ToCSV() ([]string, [][]string) {
-	return []string{"h1", "h2"}, [][]string{{"a", "b"}}
+	return []string{testH1, testH2}, [][]string{{"a", "b"}}
 }
 
 type csvCase struct {
@@ -29,11 +38,11 @@ func TestToCSV(t *testing.T) {
 	t.Parallel()
 
 	cases := []csvCase{
-		{name: "interface", input: testCSV{}, expectC: []string{"h1", "h2"}, expectR: [][]string{{"a", "b"}}},
+		{name: "interface", input: testCSV{}, expectC: []string{testH1, testH2}, expectR: [][]string{{"a", "b"}}},
 		{name: "string csv", input: "c1,c2\n1,2\n3,4\n", expectC: []string{"c1", "c2"}, expectR: [][]string{{"1", "2"}, {"3", "4"}}},
-		{name: "string invalid", input: "a,\"b", expectC: []string{"a,\"b"}, expectR: [][]string{}},
-		{name: "error", input: errors.New("boom"), expectC: []string{"Error", "Message"}},
-		{name: "detail", input: &util.ErrorDetail{Type: "t", Message: "m"}, expectC: []string{"Error", "Message"}, expectR: [][]string{{"t", "m"}}},
+		{name: "string invalid", input: invalidCSV, expectC: []string{invalidCSV}, expectR: [][]string{}},
+		{name: testError, input: errors.New("boom"), expectC: []string{errorHeading, testMessage}},
+		{name: "detail", input: &util.ErrorDetail{Type: "t", Message: "m"}, expectC: []string{errorHeading, testMessage}, expectR: [][]string{{"t", "m"}}},
 		{name: "unknown", input: 42, err: true},
 	}
 
@@ -70,7 +79,7 @@ func runToCSVCase(t *testing.T, tc csvCase) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	assertCSVCols(t, cols, tc.expectC)
-	if tc.name == "error" {
+	if tc.name == testError {
 		assertCSVErrorRow(t, rows)
 		return
 	}

@@ -8,6 +8,12 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testSimple  = "Simple"
+	testComplex = "Complex"
+	testValid   = "Valid"
+)
+
 func TestToJSON(t *testing.T) {
 	t.Parallel()
 
@@ -16,11 +22,11 @@ func TestToJSON(t *testing.T) {
 		input any
 		want  string
 	}{
-		{"Simple", map[string]int{"a": 1, "b": 2}, "{\n  \"a\": 1,\n  \"b\": 2\n}"},
-		{"Complex", struct {
+		{testSimple, map[string]int{"a": 1, "b": 2}, "{\n  \"a\": 1,\n  \"b\": 2\n}"},
+		{testComplex, struct {
 			A int
 			B string
-		}{1, "test"}, "{\n  \"A\": 1,\n  \"B\": \"test\"\n}"},
+		}{1, testText}, "{\n  \"A\": 1,\n  \"B\": \"test\"\n}"},
 	}
 
 	for _, tt := range tests {
@@ -42,11 +48,11 @@ func TestToJSONCompact(t *testing.T) {
 		input any
 		want  string
 	}{
-		{"Simple", map[string]int{"a": 1, "b": 2}, "{\"a\":1,\"b\":2}"},
-		{"Complex", struct {
+		{testSimple, map[string]int{"a": 1, "b": 2}, "{\"a\":1,\"b\":2}"},
+		{testComplex, struct {
 			A int
 			B string
-		}{1, "test"}, "{\"A\":1,\"B\":\"test\"}"},
+		}{1, testText}, "{\"A\":1,\"B\":\"test\"}"},
 	}
 
 	for _, tt := range tests {
@@ -73,7 +79,7 @@ func TestFromJSON(t *testing.T) {
 		input []byte
 		want  testStruct
 	}{
-		{"Valid", []byte(`{"A":1,"B":"test"}`), testStruct{1, "test"}},
+		{testValid, []byte(`{"A":1,"B":"test"}`), testStruct{1, testText}},
 	}
 
 	for _, tt := range tests {
@@ -99,7 +105,7 @@ func TestFromJSONString(t *testing.T) {
 		input []byte
 		want  string
 	}{
-		{"Valid", []byte(`"test"`), "test"},
+		{testValid, []byte(`"test"`), testText},
 	}
 
 	for _, tt := range tests {

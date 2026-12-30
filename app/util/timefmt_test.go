@@ -8,6 +8,16 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	sampleDateTime     = "2023-05-15 14:30:45"
+	sampleMicroseconds = "2023-05-15 14:30:45.123456"
+	sampleISO          = "2023-05-15T14:30:45"
+	sampleUTC          = "2023-05-15T14:30:45Z"
+	sampleMillis       = "2023-05-15T14:30:45.123Z"
+	sampleGitDate      = "Mon May 15 14:30:45 2023 +0000"
+	sampleDate         = "2023-05-15"
+)
+
 //nolint:paralleltest,tparallel
 func TestTimeFormatting(t *testing.T) {
 	t.Parallel()
@@ -18,15 +28,15 @@ func TestTimeFormatting(t *testing.T) {
 		function func(*time.Time) string
 		expected string
 	}{
-		{"TimeToFull", util.TimeToFull, "2023-05-15 14:30:45"},
-		{"TimeToFullMS", util.TimeToFullMS, "2023-05-15 14:30:45.123456"},
+		{"TimeToFull", util.TimeToFull, sampleDateTime},
+		{"TimeToFullMS", util.TimeToFullMS, sampleMicroseconds},
 		{"TimeToHours", util.TimeToHours, "14:30:45"},
-		{"TimeToHTML", util.TimeToHTML, "2023-05-15T14:30:45"},
-		{"TimeToJS", util.TimeToJS, "2023-05-15T14:30:45Z"},
-		{"TimeToJSFull", util.TimeToJSFull, "2023-05-15T14:30:45.123Z"},
-		{"TimeToRFC3339", util.TimeToRFC3339, "2023-05-15T14:30:45.123Z"},
-		{"TimeToVerbose", util.TimeToVerbose, "Mon May 15 14:30:45 2023 +0000"},
-		{"TimeToYMD", util.TimeToYMD, "2023-05-15"},
+		{"TimeToHTML", util.TimeToHTML, sampleISO},
+		{"TimeToJS", util.TimeToJS, sampleUTC},
+		{"TimeToJSFull", util.TimeToJSFull, sampleMillis},
+		{"TimeToRFC3339", util.TimeToRFC3339, sampleMillis},
+		{"TimeToVerbose", util.TimeToVerbose, sampleGitDate},
+		{"TimeToYMD", util.TimeToYMD, sampleDate},
 	}
 
 	for _, tt := range tests {
@@ -49,13 +59,13 @@ func TestTimeParsing(t *testing.T) {
 		input    string
 		expected time.Time
 	}{
-		{"TimeFromFull", util.TimeFromFull, "2023-05-15 14:30:45", time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
-		{"TimeFromFullMS", util.TimeFromFullMS, "2023-05-15 14:30:45.123456", time.Date(2023, 5, 15, 14, 30, 45, 123456000, time.UTC)},
-		{"TimeFromHTML", util.TimeFromHTML, "2023-05-15T14:30:45", time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
-		{"TimeFromJS", util.TimeFromJS, "2023-05-15T14:30:45Z", time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
-		{"TimeFromRFC3339", util.TimeFromRFC3339, "2023-05-15T14:30:45.123Z", time.Date(2023, 5, 15, 14, 30, 45, 123000000, time.UTC)},
-		{"TimeFromVerbose", util.TimeFromVerbose, "Mon May 15 14:30:45 2023 +0000", time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
-		{"TimeFromYMD", util.TimeFromYMD, "2023-05-15", time.Date(2023, 5, 15, 0, 0, 0, 0, time.UTC)},
+		{"TimeFromFull", util.TimeFromFull, sampleDateTime, time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
+		{"TimeFromFullMS", util.TimeFromFullMS, sampleMicroseconds, time.Date(2023, 5, 15, 14, 30, 45, 123456000, time.UTC)},
+		{"TimeFromHTML", util.TimeFromHTML, sampleISO, time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
+		{"TimeFromJS", util.TimeFromJS, sampleUTC, time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
+		{"TimeFromRFC3339", util.TimeFromRFC3339, sampleMillis, time.Date(2023, 5, 15, 14, 30, 45, 123000000, time.UTC)},
+		{"TimeFromVerbose", util.TimeFromVerbose, sampleGitDate, time.Date(2023, 5, 15, 14, 30, 45, 0, time.UTC)},
+		{"TimeFromYMD", util.TimeFromYMD, sampleDate, time.Date(2023, 5, 15, 0, 0, 0, 0, time.UTC)},
 	}
 
 	for _, tt := range tests {

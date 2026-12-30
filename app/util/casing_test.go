@@ -8,6 +8,20 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testSimpleCamelCase = "simple camelCase"
+	sampleCamel         = "helloWorld"
+	testHw              = "hw"
+	testPascalCase      = "PascalCase"
+	samplePascal        = "HelloWorld"
+	testSnakeCase       = "snake_case"
+	sampleSnake         = "hello_world"
+	sampleKebab         = "hello-world"
+	testSingleWord      = "single word"
+	testWithSpaces      = "with spaces"
+	sampleWords         = "hello world"
+)
+
 func TestStringToInitials(t *testing.T) {
 	t.Parallel()
 	_ = util.InitAcronyms()
@@ -17,13 +31,13 @@ func TestStringToInitials(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{name: "simple camelCase", input: "helloWorld", expected: "hw"},
-		{name: "PascalCase", input: "HelloWorld", expected: "hw"},
-		{name: "snake_case", input: "hello_world", expected: "hw"},
-		{name: "kebab-case", input: "hello-world", expected: "hw"},
-		{name: "single word", input: "hello", expected: "h"},
+		{name: testSimpleCamelCase, input: sampleCamel, expected: testHw},
+		{name: testPascalCase, input: samplePascal, expected: testHw},
+		{name: testSnakeCase, input: sampleSnake, expected: testHw},
+		{name: "kebab-case", input: sampleKebab, expected: testHw},
+		{name: testSingleWord, input: testHello, expected: "h"},
 		{name: "three words", input: "helloWorldTest", expected: "hwt"},
-		{name: "with spaces", input: "hello world", expected: "hw"},
+		{name: testWithSpaces, input: sampleWords, expected: testHw},
 	}
 
 	for _, tc := range cases {
@@ -47,11 +61,11 @@ func TestStringToKebab(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{name: "simple camelCase", input: "helloWorld", expected: "hello-world"},
-		{name: "PascalCase", input: "HelloWorld", expected: "hello-world"},
-		{name: "snake_case", input: "hello_world", expected: "hello-world"},
-		{name: "single word", input: "hello", expected: "hello"},
-		{name: "with spaces", input: "hello world", expected: "hello-world"},
+		{name: testSimpleCamelCase, input: sampleCamel, expected: sampleKebab},
+		{name: testPascalCase, input: samplePascal, expected: sampleKebab},
+		{name: testSnakeCase, input: sampleSnake, expected: sampleKebab},
+		{name: testSingleWord, input: testHello, expected: testHello},
+		{name: testWithSpaces, input: sampleWords, expected: sampleKebab},
 		{name: "with acronym", input: "parseJSONData", expected: "parse-json-data"},
 		{name: "multiple caps", input: "XMLParser", expected: "xml-parser"},
 	}

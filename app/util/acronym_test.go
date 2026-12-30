@@ -8,6 +8,12 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testAPI   = "API"
+	testIDKey = "id"
+	testJSON  = "json"
+)
+
 func TestConfigureAcronym(t *testing.T) {
 	t.Parallel()
 
@@ -24,7 +30,7 @@ func TestInitAcronyms(t *testing.T) {
 		t.Parallel()
 		_ = util.InitAcronyms()
 		result := util.StringToProper("api")
-		if result != "API" {
+		if result != testAPI {
 			t.Errorf("expected 'API', got '%s'", result)
 		}
 	})
@@ -48,15 +54,15 @@ func TestAcronymProcessing(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{name: "single acronym API", input: "api", expected: "API"},
-		{name: "single acronym ID", input: "id", expected: "ID"},
+		{name: "single acronym API", input: "api", expected: testAPI},
+		{name: "single acronym ID", input: testIDKey, expected: testUpperID},
 		{name: "single acronym URL", input: "url", expected: "URL"},
 		{name: "single acronym HTML", input: "html", expected: "HTML"},
-		{name: "single acronym JSON", input: "json", expected: "JSON"},
+		{name: "single acronym JSON", input: testJSON, expected: "JSON"},
 		{name: "acronym at end", input: "userID", expected: "UserID"},
 		{name: "acronym at start", input: "apiEndpoint", expected: "APIEndpoint"},
 		{name: "multiple acronyms", input: "htmlToJson", expected: "HTMLToJSON"},
-		{name: "no acronym", input: "hello", expected: "Hello"},
+		{name: "no acronym", input: testHello, expected: "Hello"},
 	}
 
 	for _, tc := range cases {

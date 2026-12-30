@@ -17,7 +17,7 @@ func TestFieldDescParseAndCollect(t *testing.T) {
 		t.Fatalf("unexpected bool parse: %v %v", v, err)
 	}
 
-	d = &util.FieldDesc{Key: "num", Type: "int"}
+	d = &util.FieldDesc{Key: "num", Type: testInt}
 	v, err = d.Parse("42")
 	if err != nil || v != 42 {
 		t.Fatalf("unexpected int parse: %v %v", v, err)
@@ -29,13 +29,13 @@ func TestFieldDescParseAndCollect(t *testing.T) {
 		t.Fatalf("unexpected float parse: %v %v", v, err)
 	}
 
-	d = &util.FieldDesc{Key: "str", Type: "string"}
+	d = &util.FieldDesc{Key: mapParseStr, Type: testString}
 	v, err = d.Parse("hello")
-	if err != nil || v != "hello" {
+	if err != nil || v != testHello {
 		t.Fatalf("unexpected string parse: %v %v", v, err)
 	}
 
-	d = &util.FieldDesc{Key: "arr", Type: "[]string"}
+	d = &util.FieldDesc{Key: arrayKey, Type: "[]string"}
 	v, err = d.Parse("a,b")
 	arr, _ := v.([]string)
 	if err != nil || len(arr) != 2 {
@@ -46,14 +46,14 @@ func TestFieldDescParseAndCollect(t *testing.T) {
 		t.Fatalf("expected TitleSafe to return key when title empty")
 	}
 
-	d = &util.FieldDesc{Key: "def", Default: "true"}
+	d = &util.FieldDesc{Key: testDef, Default: trueText}
 	if !d.DefaultBool() {
 		t.Fatalf("expected DefaultBool true")
 	}
-	if (&util.FieldDesc{Key: "def", Default: "12"}).DefaultInt() != 12 {
+	if (&util.FieldDesc{Key: testDef, Default: "12"}).DefaultInt() != 12 {
 		t.Fatalf("expected DefaultInt 12")
 	}
-	if (&util.FieldDesc{Key: "def", Default: "2.5"}).DefaultFloat() != 2.5 {
+	if (&util.FieldDesc{Key: testDef, Default: "2.5"}).DefaultFloat() != 2.5 {
 		t.Fatalf("expected DefaultFloat 2.5")
 	}
 

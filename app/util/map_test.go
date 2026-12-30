@@ -27,7 +27,7 @@ func assert(t *testing.T, name string, a any, b any, err error, messages ...stri
 }
 
 var tm = util.ValueMap{
-	"s":  "str",
+	"s":  mapParseStr,
 	"i":  42,
 	"b":  true,
 	"u":  util.UUIDFromString("00000000-0000-0000-0000-000000000042"),

@@ -13,8 +13,6 @@ import (
 	"github.com/samber/lo"
 )
 
-const KeyMap = "map"
-
 type ValueMap map[string]any
 
 func ValueMapFor(kvs ...any) ValueMap {

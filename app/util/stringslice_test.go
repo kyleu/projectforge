@@ -223,7 +223,7 @@ func TestStringSliceJoinSimple(t *testing.T) {
 		t.Parallel()
 		s := util.NewStringSlice("a", "b", "c")
 		result := s.JoinSimple()
-		if result != "abc" {
+		if result != testAbc {
 			t.Errorf("expected 'abc', got %s", result)
 		}
 	})
