@@ -44,9 +44,7 @@ func (e *customEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field)
 			RecentLogs = RecentLogs[1:]
 		}
 	}()
-	go func() {
-		e.sendToListeners(entry, fields)
-	}()
+	go sendToListeners(e.listeners, entry, fields)
 	b, err := e.Encoder.EncodeEntry(entry, fields)
 	if err != nil {
 		return nil, errors.Wrap(err, "logging error")
@@ -82,7 +80,7 @@ func (e *customEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field)
 
 	if e.colored {
 		color := Cyan
-		if entry.Level.String() == "error" {
+		if entry.Level == zapcore.ErrorLevel {
 			color = Red
 		}
 		addLine(fmt.Sprintf("[%s] %s %s", lvl, tm, color.Add(msg)))
@@ -124,7 +122,7 @@ func (e *customEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field)
 	return ret, nil
 }
 
-func (e *customEncoder) sendToListeners(entry zapcore.Entry, fields []zapcore.Field) {
+func sendToListeners(listeners []ListenerFunc, entry zapcore.Entry, fields []zapcore.Field) {
 	listenerMU.Lock()
 	defer listenerMU.Unlock()
 	fieldMap := make(util.ValueMap, len(fields))
@@ -132,7 +130,7 @@ func (e *customEncoder) sendToListeners(entry zapcore.Entry, fields []zapcore.Fi
 		fieldMap[x.Key] = x.Interface
 	}
 	caller := util.ValueMap{"file": entry.Caller.File, "line": entry.Caller.Line, "function": entry.Caller.Function}
-	for _, listener := range e.listeners {
+	for _, listener := range listeners {
 		l := listener
 		go func() {
 			l(entry.Level.String(), entry.Time, entry.LoggerName, entry.Message, caller, entry.Stack, fieldMap)
