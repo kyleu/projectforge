@@ -8,6 +8,12 @@ import (
 	"projectforge.dev/projectforge/app/lib/filesystem"
 )
 
+const (
+	testJpg      = "jpg"
+	testPng      = "png"
+	testImagePng = "image.png"
+)
+
 func TestImageType(t *testing.T) {
 	t.Parallel()
 
@@ -20,14 +26,14 @@ func TestImageType(t *testing.T) {
 		{name: "no extension", input: []string{"filename"}, expected: ""},
 		{name: "bmp extension", input: []string{"image.bmp"}, expected: "bmp"},
 		{name: "gif extension", input: []string{"image.gif"}, expected: "gif"},
-		{name: "jpg extension", input: []string{"image.jpg"}, expected: "jpg"},
+		{name: "jpg extension", input: []string{"image.jpg"}, expected: testJpg},
 		{name: "jpeg extension", input: []string{"image.jpeg"}, expected: "jpeg"},
-		{name: "png extension", input: []string{"image.png"}, expected: "png"},
+		{name: "png extension", input: []string{testImagePng}, expected: testPng},
 		{name: "unsupported extension", input: []string{"document.pdf"}, expected: ""},
-		{name: "multiple path segments", input: []string{"dir", "subdir", "image.png"}, expected: "png"},
+		{name: "multiple path segments", input: []string{"dir", "subdir", testImagePng}, expected: testPng},
 		{name: "uppercase extension", input: []string{"IMAGE.PNG"}, expected: ""},
 		{name: "double extension", input: []string{"file.tar.gz"}, expected: ""},
-		{name: "hidden file with extension", input: []string{".hidden.jpg"}, expected: "jpg"},
+		{name: "hidden file with extension", input: []string{".hidden.jpg"}, expected: testJpg},
 	}
 
 	for _, tc := range cases {

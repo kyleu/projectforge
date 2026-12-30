@@ -8,6 +8,19 @@ import (
 	"projectforge.dev/projectforge/app/lib/search"
 )
 
+const (
+	testFoo             = "foo"
+	testEmptyQuery      = "empty query"
+	queryWords          = "foo bar baz"
+	testBar             = "bar"
+	testBaz             = "baz"
+	testWithKeyedParams = "with keyed params"
+	queryWithType       = "foo type:bar baz"
+	testNoKeyedParams   = "no keyed params"
+	queryFilters        = "type:bar status:active"
+	testType            = "type"
+)
+
 func TestParams_String(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -15,9 +28,9 @@ func TestParams_String(t *testing.T) {
 		q        string
 		expected string
 	}{
-		{name: "simple query", q: "foo", expected: "foo"},
-		{name: "empty query", q: "", expected: ""},
-		{name: "query with spaces", q: "foo bar baz", expected: "foo bar baz"},
+		{name: "simple query", q: testFoo, expected: testFoo},
+		{name: testEmptyQuery, q: "", expected: ""},
+		{name: "query with spaces", q: queryWords, expected: queryWords},
 	}
 	for _, tc := range cases {
 		c := tc
@@ -38,11 +51,11 @@ func TestParams_Parts(t *testing.T) {
 		q        string
 		expected []string
 	}{
-		{name: "single word", q: "foo", expected: []string{"foo"}},
-		{name: "multiple words", q: "foo bar baz", expected: []string{"foo", "bar", "baz"}},
-		{name: "extra spaces", q: "  foo   bar  ", expected: []string{"foo", "bar"}},
-		{name: "empty query", q: "", expected: []string{}},
-		{name: "with keyed params", q: "foo type:bar baz", expected: []string{"foo", "type:bar", "baz"}},
+		{name: "single word", q: testFoo, expected: []string{testFoo}},
+		{name: "multiple words", q: queryWords, expected: []string{testFoo, testBar, testBaz}},
+		{name: "extra spaces", q: "  foo   bar  ", expected: []string{testFoo, testBar}},
+		{name: testEmptyQuery, q: "", expected: []string{}},
+		{name: testWithKeyedParams, q: queryWithType, expected: []string{testFoo, "type:bar", testBaz}},
 	}
 	for _, tc := range cases {
 		c := tc
@@ -70,11 +83,11 @@ func TestParams_General(t *testing.T) {
 		q        string
 		expected []string
 	}{
-		{name: "no keyed params", q: "foo bar baz", expected: []string{"foo", "bar", "baz"}},
-		{name: "with keyed params", q: "foo type:bar baz", expected: []string{"foo", "baz"}},
-		{name: "only keyed params", q: "type:bar status:active", expected: []string{}},
-		{name: "empty query", q: "", expected: []string{}},
-		{name: "mixed with multiple colons", q: "foo url:http://example.com bar", expected: []string{"foo", "bar"}},
+		{name: testNoKeyedParams, q: queryWords, expected: []string{testFoo, testBar, testBaz}},
+		{name: testWithKeyedParams, q: queryWithType, expected: []string{testFoo, testBaz}},
+		{name: "only keyed params", q: queryFilters, expected: []string{}},
+		{name: testEmptyQuery, q: "", expected: []string{}},
+		{name: "mixed with multiple colons", q: "foo url:http://example.com bar", expected: []string{testFoo, testBar}},
 	}
 	for _, tc := range cases {
 		c := tc
@@ -102,10 +115,10 @@ func TestParams_Keyed(t *testing.T) {
 		q        string
 		expected map[string]string
 	}{
-		{name: "no keyed params", q: "foo bar baz", expected: map[string]string{}},
-		{name: "single keyed param", q: "foo type:bar baz", expected: map[string]string{"type": "bar"}},
-		{name: "multiple keyed params", q: "type:bar status:active", expected: map[string]string{"type": "bar", "status": "active"}},
-		{name: "empty query", q: "", expected: map[string]string{}},
+		{name: testNoKeyedParams, q: queryWords, expected: map[string]string{}},
+		{name: "single keyed param", q: queryWithType, expected: map[string]string{testType: testBar}},
+		{name: "multiple keyed params", q: queryFilters, expected: map[string]string{testType: testBar, "status": "active"}},
+		{name: testEmptyQuery, q: "", expected: map[string]string{}},
 		{name: "keyed with url value", q: "url:http://example.com", expected: map[string]string{"url": "http://example.com"}},
 	}
 	for _, tc := range cases {

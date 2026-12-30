@@ -9,6 +9,18 @@ import (
 	"projectforge.dev/projectforge/app/util"
 )
 
+const (
+	testFoo         = "foo"
+	matchPrefix     = "there's a "
+	matchSuffix     = " here"
+	testText        = "test"
+	testNoMatchHere = "no match here"
+	testZebra       = "Zebra"
+	testApple       = "apple"
+	titleBanana     = "Banana"
+	testBanana      = "banana"
+)
+
 const testHelloWorld = "hello world"
 
 var splitTests = []struct {
@@ -16,17 +28,17 @@ var splitTests = []struct {
 	t string
 	r []string
 }{
-	{q: "foo", t: "there's a foo here", r: []string{"there's a ", "foo", " here"}},
-	{q: "foo", t: "foo is what this is", r: []string{"foo", " is what this is"}},
-	{q: "foo", t: "this is a foo", r: []string{"this is a ", "foo"}},
-	{q: "foo", t: "there's a foo here and a foo there", r: []string{"there's a ", "foo", " here and a ", "foo", " there"}},
+	{q: testFoo, t: "there's a foo here", r: []string{matchPrefix, testFoo, matchSuffix}},
+	{q: testFoo, t: "foo is what this is", r: []string{testFoo, " is what this is"}},
+	{q: testFoo, t: "this is a foo", r: []string{"this is a ", testFoo}},
+	{q: testFoo, t: "there's a foo here and a foo there", r: []string{matchPrefix, testFoo, " here and a ", testFoo, " there"}},
 }
 
 func TestValueSplit(t *testing.T) {
 	t.Parallel()
 
 	for _, tt := range splitTests {
-		m := &result.Match{Key: "test", Value: tt.t}
+		m := &result.Match{Key: testText, Value: tt.t}
 		r := m.ValueSplit(tt.q)
 		if len(tt.r) != len(r) {
 			t.Errorf("%s :: %s", tt.t, util.ToJSONCompact(r))
@@ -37,9 +49,9 @@ func TestValueSplit(t *testing.T) {
 func TestValueSplit_CaseInsensitive(t *testing.T) {
 	t.Parallel()
 
-	m := &result.Match{Key: "test", Value: "There's a FOO here"}
+	m := &result.Match{Key: testText, Value: "There's a FOO here"}
 	r := m.ValueSplit("foo")
-	expected := []string{"There's a ", "FOO", " here"}
+	expected := []string{"There's a ", "FOO", matchSuffix}
 	if len(r) != len(expected) {
 		t.Errorf("case insensitive split failed: got %v", r)
 	}
@@ -48,9 +60,9 @@ func TestValueSplit_CaseInsensitive(t *testing.T) {
 func TestValueSplit_NoMatch(t *testing.T) {
 	t.Parallel()
 
-	m := &result.Match{Key: "test", Value: "no match here"}
+	m := &result.Match{Key: testText, Value: testNoMatchHere}
 	r := m.ValueSplit("xyz")
-	if len(r) != 1 || r[0] != "no match here" {
+	if len(r) != 1 || r[0] != testNoMatchHere {
 		t.Errorf("no match case failed: got %v", r)
 	}
 }
@@ -59,13 +71,13 @@ func TestMatches_Sort(t *testing.T) {
 	t.Parallel()
 
 	matches := result.Matches{
-		{Key: "Zebra", Value: "z"},
-		{Key: "apple", Value: "a"},
-		{Key: "Banana", Value: "b"},
+		{Key: testZebra, Value: "z"},
+		{Key: testApple, Value: "a"},
+		{Key: titleBanana, Value: "b"},
 	}
 	matches.Sort()
 
-	expected := []string{"apple", "Banana", "Zebra"}
+	expected := []string{testApple, titleBanana, testZebra}
 	for i, m := range matches {
 		if m.Key != expected[i] {
 			t.Errorf("Sort()[%d].Key = %q, expected %q", i, m.Key, expected[i])
@@ -146,7 +158,7 @@ func TestMatchesFor_Slice(t *testing.T) {
 	// Note: MatchesFor has a known limitation where slice elements are passed
 	// as reflect.Value rather than via .Interface(), causing them to be treated
 	// as struct types. This results in no matches for simple slices.
-	slice := []string{"apple", "banana", "cherry"}
+	slice := []string{testApple, testBanana, "cherry"}
 	matches := result.MatchesFor("items", slice, "nan")
 	// Due to reflect.Value handling, slices don't produce expected matches
 	if len(matches) != 0 {
@@ -157,7 +169,7 @@ func TestMatchesFor_Slice(t *testing.T) {
 func TestMatchesFor_Map(t *testing.T) {
 	t.Parallel()
 
-	m := map[string]string{"fruit": "banana", "veggie": "carrot"}
+	m := map[string]string{"fruit": testBanana, "veggie": "carrot"}
 	matches := result.MatchesFor("data", m, "nan")
 	if len(matches) != 1 {
 		t.Errorf("expected 1 match in map, got %d", len(matches))
