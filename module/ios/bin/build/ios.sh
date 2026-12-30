@@ -3,10 +3,11 @@
 ## Builds the iOS xcframework and app zip.
 ##
 ## Usage:
-##   ./bin/build/ios.sh [version]
+##   ./bin/build/ios.sh [--unsigned] [version]
 ##
 ## Arguments:
-##   version  Version tag for output filenames (default: 0.0.0).
+##   --unsigned  Build without Apple provisioning for local verification only.
+##   version     Version tag for output filenames (default: 0.0.0).
 ##
 ## Requires:
 ##   - Go toolchain and gomobile
@@ -15,7 +16,7 @@
 ##
 ## Outputs:
 ##   - build/dist/{{{ .Exec }}}_<version>_ios_framework.zip
-##   - build/dist/{{{ .Exec }}}_<version>_ios_app.zip
+##   - build/dist/{{{ .Exec }}}_<version>_ios_app[_unsigned].zip
 
 set -eo pipefail
 dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
@@ -34,11 +35,17 @@ require_cmd xcodebuild "install Xcode from the App Store"
 require_cmd xcodegen "install via brew install xcodegen"
 require_cmd zip "install zip from your package manager"
 
-TGT=$1
-[ "$TGT" ] || TGT="0.0.0"
+signing_args=(-allowProvisioningUpdates)
+suffix=""
+if [[ "${1:-}" == "--unsigned" ]]; then
+  signing_args=(CODE_SIGNING_ALLOWED=NO)
+  suffix="_unsigned"
+  shift
+fi
+TGT=${1:-0.0.0}
 
 echo "building gomobile for iOS..."
-GOARCH=arm64 time gomobile bind -o build/dist/mobile_ios_arm64/{{{ .Exec }}}Server.xcframework -target=ios {{{ .Package }}}/app/cmd
+GOARCH=arm64 time gomobile bind -o build/dist/mobile_ios_arm64/{{{ .Exec }}}Server.xcframework -target=ios -iosversion=15.0 {{{ .Package }}}/app/cmd
 echo "gomobile for iOS completed successfully, building distribution..."
 cd "build/dist/mobile_ios_arm64/{{{ .Exec }}}Server.xcframework"
 zip --symlinks -r "../../{{{ .Exec }}}_${TGT}_ios_framework.zip" .
@@ -54,8 +61,8 @@ xcodegen generate --spec xcodegen.yml --project ../../build/dist/mobile_ios_app_
 mv Info.plist ../../build/dist/mobile_ios_app_arm64
 cd ../../build/dist/mobile_ios_app_arm64
 
-xcodebuild -project "{{{ .Name }}}.xcodeproj" -allowProvisioningUpdates
-zip -r "$dir/../../build/dist/{{{ .Exec }}}_${TGT}_ios_app.zip" .
+xcodebuild -project "{{{ .Name }}}.xcodeproj" "${signing_args[@]}"
+zip -r "$dir/../../build/dist/{{{ .Exec }}}_${TGT}_ios_app${suffix}.zip" .
 
 cd "$dir/../.."
-echo "Output written to ./build/dist/{{{ .Exec }}}_${TGT}_ios_framework.zip and ./build/dist/{{{ .Exec }}}_${TGT}_ios_app.zip"
+echo "Output written to ./build/dist/{{{ .Exec }}}_${TGT}_ios_framework.zip and ./build/dist/{{{ .Exec }}}_${TGT}_ios_app${suffix}.zip"

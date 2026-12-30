@@ -20,7 +20,7 @@ This module provides:
 - Native iOS chrome with web content
 
 ### Build Integration
-- Automated build process via `./bin/ios.sh` script
+- Automated build process via `./bin/build/ios.sh` script
 - Integrates with the normal application build system
 - Generates ready-to-submit Xcode projects
 
@@ -42,7 +42,7 @@ This module provides:
 - **iOS Build Option**: Must be enabled in your application's configuration
 
 ### Target Compatibility
-- **iOS 12.0+**: Minimum supported iOS version
+- **iOS 15.0+**: Minimum supported iOS version
 - **iPhone and iPad**: Universal app support
 - **All device orientations**: Responsive design support
 
@@ -62,16 +62,15 @@ Set up your iOS app metadata through your application's configuration or the Pro
 
 ### 3. Build the iOS App
 
-```bash
-# Build iOS application
-./bin/ios.sh
+Run `./bin/build/ios.sh [version]` to build the Go framework, generate the Xcode project and sign the app for development.
+The version defaults to `0.0.0`. The script writes both ZIP files to `build/dist/`.
 
-# The script will:
-# - Copy iOS template to build directory
-# - Configure app settings and assets
-# - Generate Xcode project
-# - Build iOS app bundle
-```
+If Xcode rejects your login or cannot find a provisioning profile, sign in again under **Xcode → Settings → Apple Accounts**.
+Check that the account has access to the development team and bundle ID in `tools/ios/xcodegen.yml`, then rerun the script.
+Xcode handles [automatic provisioning](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices).
+
+To check compilation and linking without an Apple account, run `./bin/build/ios.sh --unsigned [version]`.
+The resulting `_ios_app_unsigned.zip` is separate from the signed app archive. The app requires signing before installation on a device.
 
 ### 4. Development and Testing
 
