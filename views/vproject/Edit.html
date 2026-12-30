@@ -135,7 +135,7 @@
       {%- else -%}
       <input type="hidden" name="bundle" value="{%s info.Bundle %}" />
       {%- endif -%}
-      {%- if prj.HasModule("notarize") -%}
+      {%- if prj.HasModule("notarize") || prj.HasModule("desktop") -%}
       {%= edit.StringTable("signingIdentity", "", "Signing Identity", info.SigningIdentity, 5, project.Helpers["signingIdentity"]...) %}
       {%- else -%}
       <input type="hidden" name="signingIdentity" value="{%s info.SigningIdentity %}" />

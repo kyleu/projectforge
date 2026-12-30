@@ -489,7 +489,7 @@ func streamrenderMetadataForm(qw422016 *qt422016.Writer, prj *project.Project, p
 //line views/vproject/Edit.html:137
 	}
 //line views/vproject/Edit.html:138
-	if prj.HasModule("notarize") {
+	if prj.HasModule("notarize") || prj.HasModule("desktop") {
 //line views/vproject/Edit.html:138
 		qw422016.N().S(`      `)
 //line views/vproject/Edit.html:139
