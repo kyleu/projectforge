@@ -17,14 +17,36 @@
   Project *project.Project
   Keys []string
   Contents map[string]string
+  IOSIcon string
 } %}
 
 {% func (p *List) Body(as *app.State, ps *cutil.PageState) %}
   {%= vproject.Summary(p.Project, "SVG", nil, &action.TypeSVG, nil, ps) %}
   <div class="card">
-    <h3>SVG icons</h3>
+    {% if p.IOSIcon != "" %}
+    <div class="right">
+      <img width="80" height="80" src="data:image/png;base64,{%s p.IOSIcon %}" alt="Current iOS app icon" title="Current iOS app icon" />
+    </div>
+    {% endif %}
+    <h3>Application artwork</h3>
+    <p>
+      {% if p.Project.AppIconSource() != "" %}
+        <a href="/svg/{%s p.Project.Key %}/app">{%s p.Project.AppIconSource() %}</a>
+      {% else %}
+        {% code key := util.OrDefault(p.Project.Icon, project.DefaultIcon) %}
+        <a href="/svg/{%s p.Project.Key %}/{%s key %}">{%s key %}</a>
+      {% endif %}
+      {% if p.Project.Info != nil && p.Project.Info.IconOriginalColors %} · Original colors{% else %} · Theme colors{% endif %}
+      · <a href="/p/{%s p.Project.Key %}/edit#metadata">Edit icon settings</a>
+    </p>
+    {% if p.Project.Build != nil && p.Project.Build.IOS && p.Project.Info != nil %}
+    <p>
+      iOS · {%s p.Project.Info.IOSBackground() %} background · {%d p.Project.Info.IOSIconPadding %} px padding per side
+      {% if !p.Project.Info.IconOriginalColors && p.Project.Info.IOSIconFill != "" %} · {%s p.Project.Info.IOSIconFill %} default fill{% endif %}
+    </p>
+    {% endif %}
     <div class="mt">
-      <a href="/svg/{%s p.Project.Key %}/x/build" title="Writes [svg.go], containing the contents of all SVGs"><button>Rebuild</button></a>
+      <a href="/svg/{%s p.Project.Key %}/x/build" title="Writes [svg.go], containing the contents of all SVGs"><button>Rebuild SVG library</button></a>
       <a href="/svg/{%s p.Project.Key %}/x/refreshapp" title="Refresh web, enabled platforms and the SVG library"><button>Refresh All App Icons</button></a>
       <a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=web"><button>Web only</button></a>
       {% if p.Project.Build != nil %}
@@ -32,7 +54,7 @@
         {% if p.Project.Build.IOS %}<a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=ios"><button>iOS only</button></a>{% endif %}
         {% if p.Project.Build.Android %}<a href="/svg/{%s p.Project.Key %}/x/refreshapp?target=android"><button>Android only</button></a>{% endif %}
       {% endif %}
-      {% if p.Project.AppIconSource() != "" %}<p>App artwork from <code>{%s p.Project.AppIconSource() %}</code></p>{% endif %}
+      <div class="clear"></div>
     </div>
   </div>
   <div class="card">

@@ -50,6 +50,24 @@
       "type": "string",
       "examples": ["assets/logo.svg"]
     },
+    "iosIconBackground": {
+      "description": "Opaque iOS icon background in #RRGGBB format",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "default": "#ffffff"
+    },
+    "iosIconPadding": {
+      "description": "Inset on each side of the 1024 pixel iOS icon",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 511,
+      "default": 0
+    },
+    "iosIconFill": {
+      "description": "Optional inherited SVG fill on iOS when original colors are disabled",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
     "iconOriginalColors": {
       "description": "preserve the original SVG colors instead of applying the theme's default fill",
       "type": "boolean",

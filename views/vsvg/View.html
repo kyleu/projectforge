@@ -20,12 +20,16 @@
       <div class="l" style="max-width: 128px">{%s= p.SVG.Markup %}</div>
       <div class="r">
         <ul>
-          {% if p.Project.AppIconSource() == "" %}
+          {% if p.SVG.Key == "app" %}
+          <li><a href="/svg/{%s p.Project.Key %}">Refresh app icons</a></li>
+          {% elseif p.Project.AppIconSource() == "" %}
           <li><a href="/svg/{%s p.Project.Key %}/{%s p.SVG.Key %}/setapp" title="Overwrite the current app icon and favicon assets"><button>Set app icon</button></a></li>
           {% else %}
-          <li>Clear the app icon source in project settings to use a library icon.</li>
+          <li>Clear the app icon source in <a href="/p/{%s p.Project.Key %}/edit#metadata">project settings</a> to use a library icon.</li>
           {% endif %}
+          {% if p.SVG.Key != "app" %}
           <li class="mt"><a class="link-confirm" href="/svg/{%s p.Project.Key %}/{%s p.SVG.Key %}/remove" title="Remove this icon from the application" data-message="Are you sure you want to remove this icon?"><button>Remove</button></a></li>
+          {% endif %}
         </ul>
       </div>
     </div>

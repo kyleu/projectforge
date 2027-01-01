@@ -62,6 +62,15 @@
           <th>App icon colors</th>
           <td>{% if info.IconOriginalColors %}Original{% else %}Theme{% endif %}</td>
         </tr>
+        {% if info.IOSIconBackground != "" || info.IOSIconPadding != 0 || info.IOSIconFill != "" %}
+        <tr>
+          <th>iOS icon</th>
+          <td>
+            {%s info.IOSBackground() %} background, {%d info.IOSIconPadding %} px padding per side
+            {% if !info.IconOriginalColors && info.IOSIconFill != "" %}, {%s info.IOSIconFill %} default fill{% endif %}
+          </td>
+        </tr>
+        {% endif %}
         <tr>
           <th>CI</th>
           <td>{%s info.CI %}</td>

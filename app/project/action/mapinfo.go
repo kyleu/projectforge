@@ -1,13 +1,16 @@
 package action
 
 import (
+	"strconv"
 	"strings"
+
+	"github.com/pkg/errors"
 
 	"projectforge.dev/projectforge/app/project"
 	"projectforge.dev/projectforge/app/util"
 )
 
-func infoFromCfg(proto *project.Project, cfg util.ValueMap) *project.Info {
+func infoFromCfg(proto *project.Project, cfg util.ValueMap) (*project.Info, error) {
 	str := func(key string, def string) string {
 		return util.OrDefault(cfg.GetStringOpt(key), def)
 	}
@@ -67,11 +70,7 @@ func infoFromCfg(proto *project.Project, cfg util.ValueMap) *project.Info {
 		}
 	}
 
-	iconSource := i.IconSource
-	if cfg.HasKey("iconSource") {
-		iconSource = strings.TrimSpace(cfg.GetStringOpt("iconSource"))
-	}
-	return &project.Info{
+	info := &project.Info{
 		Org:             str("org", i.Org),
 		AuthorID:        authorID,
 		AuthorName:      authorName,
@@ -103,8 +102,32 @@ func infoFromCfg(proto *project.Project, cfg util.ValueMap) *project.Info {
 		Docs:            docs,
 		Acronyms:        util.StringSplitAndTrim(str("acronyms", util.StringJoin(i.Acronyms, ", ")), ","),
 		ModuleDefs:      md,
-
-		IconSource:         iconSource,
-		IconOriginalColors: cfg.GetBoolOr("iconOriginalColors", i.IconOriginalColors, true),
 	}
+	if err := applyIconSettings(info, i, cfg); err != nil {
+		return nil, err
+	}
+	return info, nil
+}
+
+func applyIconSettings(info, prior *project.Info, cfg util.ValueMap) error {
+	optional := func(key, previous string) string {
+		if cfg.HasKey(key) {
+			return strings.TrimSpace(cfg.GetStringOpt(key))
+		}
+		return previous
+	}
+	info.IconSource = optional("iconSource", prior.IconSource)
+	info.IconOriginalColors = cfg.GetBoolOr("iconOriginalColors", prior.IconOriginalColors, true)
+	info.IOSIconBackground = optional("iosIconBackground", prior.IOSIconBackground)
+	info.IOSIconFill = optional("iosIconFill", prior.IOSIconFill)
+	info.IOSIconPadding = prior.IOSIconPadding
+	const paddingKey = "iosIconPadding"
+	if cfg.HasKey(paddingKey) {
+		padding, err := strconv.Atoi(util.OrDefault(optional(paddingKey, ""), "0"))
+		if err != nil {
+			return errors.Wrap(err, "iOS icon padding must be a whole number of pixels")
+		}
+		info.IOSIconPadding = padding
+	}
+	return info.ValidateIOSIcon()
 }

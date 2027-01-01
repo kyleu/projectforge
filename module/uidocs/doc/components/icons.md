@@ -108,14 +108,16 @@ the existing `info` object in `.projectforge/project.json`.
 
 From the project root, run one command below or use the matching button on the project's
 **SVG** page. Install Inkscape (`inkscape`) for rasterization and ImageMagick 7 (`magick`)
-for web and desktop conversions.
+for web and desktop conversions. iOS uses librsvg (`rsvg-convert`) and can refresh
+independently of both tools. Configure the iOS background, padding and default fill
+in **Edit → Metadata**. The SVG page previews the last generated iOS PNG.
 
 | Command | Files updated |
 | --- | --- |
 | `projectforge svg` | Only the Go library in `app/util/svg.go` |
 | `projectforge svg mode=refresh target=web` | Web logo SVG and PNG, favicon PNG and ICO in `assets` |
 | `projectforge svg mode=refresh target=desktop` | macOS, Windows and Linux assets in `tools/desktop/template` |
-| `projectforge svg mode=refresh target=ios` | PNGs in the iOS AppIcon asset catalog |
+| `projectforge svg mode=refresh target=ios` | One opaque 1024 × 1024 PNG and its catalog in `tools/ios/app/Assets.xcassets/AppIcon.appiconset/` |
 | `projectforge svg mode=refresh target=android` | Launcher PNGs in Android mipmap directories |
 | `projectforge svg mode=refresh` | Web, all enabled platforms and the library, including `app.svg` for library sources |
 

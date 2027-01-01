@@ -69,15 +69,20 @@ func readArtwork(prj *project.Project, fs filesystem.FileLoader) (*artwork, erro
 
 // Set the inherited default once. Fills on groups and paths, styles and gradients take precedence.
 func (a *artwork) render(prj *project.Project) string {
+	return a.renderWithFill(prj, "")
+}
+
+func (a *artwork) renderWithFill(prj *project.Project, fill string) string {
 	if prj.Info != nil && prj.Info.IconOriginalColors {
 		return a.raw
 	}
 	raw := a.raw
-	if prj.Theme != nil && prj.Theme.Dark != nil && !slices.ContainsFunc(a.root.Attr, func(attr xml.Attr) bool { return attr.Name.Local == "fill" }) {
-		if color := prj.Theme.Dark.NavBackground; color != "" {
-			idx := a.fillAt
-			raw = raw[:idx] + ` fill="` + html.EscapeString(color) + `"` + raw[idx:]
-		}
+	if fill == "" && prj.Theme != nil && prj.Theme.Dark != nil {
+		fill = prj.Theme.Dark.NavBackground
+	}
+	if fill != "" && !slices.ContainsFunc(a.root.Attr, func(attr xml.Attr) bool { return attr.Name.Local == "fill" }) {
+		idx := a.fillAt
+		raw = raw[:idx] + ` fill="` + html.EscapeString(fill) + `"` + raw[idx:]
 	}
 	if prj.AppIconSource() == "" {
 		return cleanMarkup(raw)

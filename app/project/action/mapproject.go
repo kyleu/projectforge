@@ -32,6 +32,10 @@ func ProjectFromMap(prj *project.Project, m util.ValueMap, parseKey bool) error 
 	if parseKey {
 		prj.Key = clean(string(get("key", prj.Key).OrDefault(prj.Name)))
 	}
+	info, err := infoFromCfg(prj, m)
+	if err != nil {
+		return err
+	}
 
 	prj.Name = clean(get("name", prj.Name).String())
 	prj.Icon = get("icon", prj.Icon).String()
@@ -50,7 +54,7 @@ func ProjectFromMap(prj *project.Project, m util.ValueMap, parseKey bool) error 
 	prj.Ignore = getSplit("ignore", prj.Ignore).Strings()
 	prj.Tags = getSplit("tags", prj.Tags).Strings()
 
-	prj.Info = infoFromCfg(prj, m)
+	prj.Info = info
 
 	if _, ok := m["light-background"]; ok {
 		prj.Theme = theme.ApplyMap(prj.Theme, m)

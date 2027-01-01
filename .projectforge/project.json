@@ -64,7 +64,8 @@
       "app/site/handle.go",
       "app/site/menu.go",
       "views/vsite/Index.html"
-    ]
+    ],
+    "iosIconFill": "#000000"
   },
   "build": {
     "changelog": true,

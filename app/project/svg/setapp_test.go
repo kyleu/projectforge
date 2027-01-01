@@ -6,6 +6,8 @@ import (
 	"go/parser"
 	"go/token"
 	"image"
+	"image/color"
+	"image/draw"
 	"image/png"
 	"os"
 	"os/exec"
@@ -221,11 +223,31 @@ func TestMobileOnly(t *testing.T) {
 	if fs.Exists("tools/ios") || !fs.Exists("tools/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png") {
 		t.Fatal("wrong Android targets")
 	}
+	var buf bytes.Buffer
+	opaque := image.NewRGBA(image.Rect(0, 0, 1024, 1024))
+	draw.Draw(opaque, opaque.Bounds(), image.White, image.Point{}, draw.Src)
+	if err := png.Encode(&buf, opaque); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "ios.png"), buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	scriptFile(t, bin, "inkscape", "exit 1")
+	scriptFile(t, bin, "rsvg-convert", `cp "$(dirname "$PF_RENDER")/ios.png" ios.png`)
 	if err := RefreshAppIcons(t.Context(), p, fs, targetIOS, nil); err != nil {
 		t.Fatal(err)
 	}
-	if !fs.Exists("tools/ios/Assets.xcassets/AppIcon.appiconset/1024.png") || fs.Exists(logoPNG) || read(t, fs, libraryPath) != oldLibrary {
+	if !fs.Exists(IOSIconPath) || fs.Exists("tools/ios/Assets.xcassets") || fs.Exists(logoPNG) || read(t, fs, libraryPath) != oldLibrary {
 		t.Fatal("wrong iOS targets")
+	}
+	manifest := iosCatalog + "Contents.json"
+	template, err := os.ReadFile(filepath.Join("..", "..", "..", "module", "ios", manifest))
+	if err != nil || read(t, fs, manifest) != string(template) {
+		t.Fatalf("iOS refresh and module catalogs must match: %v", err)
+	}
+	scriptFile(t, bin, "rsvg-convert", `cp "$PF_RENDER" ios.png`)
+	if err := RefreshAppIcons(t.Context(), p, fs, targetIOS, nil); err == nil || read(t, fs, IOSIconPath) != buf.String() {
+		t.Fatal("transparent PNG replaced the working icon")
 	}
 }
 
@@ -288,6 +310,42 @@ func TestInvalidRefresh(t *testing.T) {
 		p.Info.IconSource = path
 		if _, err := readArtwork(p, fs); err == nil {
 			t.Fatalf("accepted %s", path)
+		}
+	}
+}
+
+func TestIOSArtwork(t *testing.T) {
+	t.Parallel()
+	if _, err := exec.LookPath("rsvg-convert"); err != nil {
+		t.Skip("requires librsvg")
+	}
+	p, fs := fixture(t)
+	p.Build.IOS = true
+	p.Info.IOSIconPadding = 96
+	p.Info.IOSIconBackground = "#071126"
+	p.Info.IOSIconFill = "#224466"
+	const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32"/><rect fill="#ffffff" width="16" height="16"/></svg>`
+	if err := fs.WriteFile(sourcePath, []byte(mark), filesystem.DefaultMode, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, original := range []bool{true, false} {
+		p.Info.IconOriginalColors = original
+		if err := RefreshAppIcons(t.Context(), p, fs, targetIOS, nil); err != nil {
+			t.Fatal(err)
+		}
+		img, err := png.Decode(strings.NewReader(read(t, fs, IOSIconPath)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		bg := color.RGBA{R: 7, G: 17, B: 38, A: 255}
+		fill := color.RGBA{R: 34, G: 68, B: 102, A: 255}
+		if original {
+			fill = color.RGBA{A: 255}
+		}
+		for pixel, want := range map[int]color.RGBA{95: bg, 96: {255, 255, 255, 255}, 927: fill, 928: bg} {
+			if got := img.At(pixel, pixel); got != want {
+				t.Fatalf("pixel (%d,%d) = %v, want %v", pixel, pixel, got, want)
+			}
 		}
 	}
 }

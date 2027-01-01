@@ -68,8 +68,10 @@ func RefreshAppIcons(ctx context.Context, prj *project.Project, fs filesystem.Fi
 	defer func() { _ = os.RemoveAll(dir) }()
 	icons := &iconAssets{dir: dir, files: files}
 	raw := a.render(prj)
-	if err = icons.render(ctx, raw); err != nil {
-		return errors.Wrapf(err, "unable to render [%s]", a.path)
+	if target != targetIOS {
+		if err = icons.render(ctx, raw); err != nil {
+			return errors.Wrapf(err, "unable to render [%s]", a.path)
+		}
 	}
 	for _, key := range []string{targetWeb, targetDesktop, targetIOS, targetAndroid} {
 		if !enabled[key] || (!all && key != target) {
@@ -81,7 +83,7 @@ func RefreshAppIcons(ctx context.Context, prj *project.Project, fs filesystem.Fi
 		case targetDesktop:
 			err = icons.desktop(ctx, fs, prj)
 		case targetIOS:
-			err = icons.ios()
+			err = icons.ios(ctx, prj, a)
 		case targetAndroid:
 			err = icons.android()
 		}

@@ -128,6 +128,11 @@
       {%= edit.TextareaTable("description", "", "Description", 8, info.Description, 5, project.Helpers["description"]...) %}
       {%= edit.StringTable("iconSource", "", "App icon source", info.IconSource, 5, project.Helpers["iconSource"]...) %}
       {%= edit.BoolTable("iconOriginalColors", "Keep original icon colors", info.IconOriginalColors, 5) %}
+      {% if prj.HasModule("ios") || prj.Build.IOS || prj.Key == "" %}
+      {%= edit.StringTable("iosIconBackground", "", "iOS icon background", info.IOSIconBackground, 5, project.Helpers["iosIconBackground"]...) %}
+      {%= edit.IntTable("iosIconPadding", "", "iOS padding (px per side)", info.IOSIconPadding, 5, project.Helpers["iosIconPadding"]...) %}
+      {%= edit.StringTable("iosIconFill", "", "iOS default fill", info.IOSIconFill, 5, project.Helpers["iosIconFill"]...) %}
+      {% endif %}
       {%= edit.SelectTable("ci", "", "CI", info.CI, []string{"all", "tags", "versions", ""}, []string{"All pushes", "All tags", "Version tags", "No CI"}, 5, project.Helpers["ci"]...) %}
       {%= edit.StringTable("homebrew", "", "Homebrew", info.Homebrew, 5, project.Helpers["homebrew"]...) %}
       {%- if prj.HasModule("notarize") || prj.HasModule("desktop") || prj.HasModule("ios") -%}

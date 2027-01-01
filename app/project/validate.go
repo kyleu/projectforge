@@ -160,6 +160,9 @@ func validateBuild(p *Project, e validationAddErrFn) {
 }
 
 func validateInfo(p *Project, e validationAddErrFn) {
+	if err := p.Info.ValidateIOSIcon(); err != nil {
+		e("config", err.Error())
+	}
 	if p.Info.Homepage == "" {
 		e("config", "No homepage set")
 	}

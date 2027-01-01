@@ -70,6 +70,9 @@ type Info struct {
 
 	IconSource         string `json:"iconSource,omitzero"`
 	IconOriginalColors bool   `json:"iconOriginalColors,omitzero"`
+	IOSIconBackground  string `json:"iosIconBackground,omitzero"`
+	IOSIconPadding     int    `json:"iosIconPadding,omitzero"`
+	IOSIconFill        string `json:"iosIconFill,omitzero"`
 }
 
 func (i *Info) SigningIdentityTrimmed() string {

@@ -1,6 +1,7 @@
 package cproject
 
 import (
+	"encoding/base64"
 	"fmt"
 	"net/http"
 	"strings"
@@ -34,8 +35,16 @@ func SVGList(w http.ResponseWriter, r *http.Request) {
 			return "", errors.Wrap(err, "unable to list project SVGs")
 		}
 
+		page := &vsvg.List{Project: prj, Keys: icons, Contents: contents}
+		if prj.Build != nil && prj.Build.IOS && pfs.Exists(svg.IOSIconPath) {
+			b, err := pfs.ReadFile(svg.IOSIconPath)
+			if err != nil {
+				return "", errors.Wrap(err, "unable to read iOS app icon")
+			}
+			page.IOSIcon = base64.StdEncoding.EncodeToString(b)
+		}
 		ps.SetTitleAndData("SVG Tools", icons)
-		return controller.Render(r, as, &vsvg.List{Project: prj, Keys: icons, Contents: contents}, ps, "projects", prj.Key, svgBC(prj))
+		return controller.Render(r, as, page, ps, "projects", prj.Key, svgBC(prj))
 	})
 }
 

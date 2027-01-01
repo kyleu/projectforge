@@ -56,9 +56,26 @@ In the Project Forge UI, enable "iOS" in build options, or add the "iOS" build o
 
 Set up your iOS app metadata through your application's configuration or the Project Forge UI:
 - App name and bundle identifier
-- App icons (various sizes generated automatically)
+- One opaque 1024 × 1024 app icon. Xcode generates the smaller sizes.
 - Launch screen configuration
 - App Store metadata
+
+#### Home Screen icon
+
+Install librsvg for `rsvg-convert`. In **Edit → Metadata**, choose a library icon or set
+**App icon source** to a project-relative SVG. Enable **Keep original icon colors**
+for multicolor artwork. Save, then choose **SVG → iOS only** or run
+`projectforge svg mode=refresh target=ios` from the project root.
+
+Forge writes `1024.png` and `Contents.json` in
+`tools/ios/app/Assets.xcassets/AppIcon.appiconset/`. The iOS settings under
+`info` affect only that icon.
+
+| Setting | Effect |
+| --- | --- |
+| `iosIconBackground` | Opaque `#RRGGBB` background, white by default. |
+| `iosIconPadding` | Inset in pixels on each side, 0 through 511. The default is 0. |
+| `iosIconFill` | Optional `#RRGGBB` default fill in place of the theme color. Explicit SVG colors take precedence. Keeping original colors skips this fill. |
 
 ### 3. Build the iOS App
 
@@ -87,18 +104,8 @@ xcodebuild -scheme YourApp -destination 'platform=iOS Simulator,name=iPhone 14'
 
 ### Generated Files
 
-After building, you'll find:
-
-```
-./build/dist/mobile_ios_app_arm64/
-├── YourApp.xcodeproj/          # Xcode project file
-├── YourApp/                    # iOS app source
-│   ├── Info.plist             # App configuration
-│   ├── AppDelegate.swift      # iOS app delegate
-│   ├── ViewController.swift   # WebView controller
-│   └── Assets.xcassets/       # App icons and images
-└── YourAppTests/              # Unit test template
-```
+The generated Xcode project lives in `build/dist/mobile_ios_app_arm64/`.
+It references the Swift files and asset catalog in `tools/ios/app/`.
 
 ### Template Source
 
@@ -106,9 +113,9 @@ The iOS template is located at:
 
 ```
 ./tools/ios/
-├── template.xcodeproj/        # Xcode project template
-├── template/                  # iOS source templates
-└── scripts/                   # Build automation scripts
+├── xcodegen.yml               # Xcode project definition
+├── app.entitlements
+└── app/                       # Swift sources and Assets.xcassets
 ```
 
 ## Configuration
@@ -165,10 +172,9 @@ sudo xcode-select --install
 - Review WebView console logs
 
 **Icons not showing:**
-- Ensure icons are configured in your application's configuration
-- Check that icon files are generated in Assets.xcassets
-- Verify icon sizes meet iOS requirements
-- Run "Rebuild SVG" in the Project Forge UI
+- Check the current PNG preview on the SVG page and refresh with **iOS only**.
+- Confirm the catalog is under `tools/ios/app/`. Older versions wrote PNGs one directory higher.
+- Rebuild the iOS app after refreshing the icon.
 
 ## Source Code
 
