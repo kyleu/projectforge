@@ -80,9 +80,9 @@ The Android build process follows these steps:
 
 ### Development Dependencies
 - **Go 1.27+** with gomobile support
-- **Android SDK** with API level 21+
-- **Gradle** build system
-- **Java Development Kit (JDK) 8+**
+- **Android SDK** with platform 30, build tools 30.0.2 and the NDK
+- **Gradle 7**
+- **Java Development Kit (JDK) 11** for both gomobile and Gradle
 
 ### Runtime Requirements
 - **Android 5.0** (API level 21) or higher

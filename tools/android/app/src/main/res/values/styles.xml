@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- $PF_SECTION_START(theme)$ -->
+    <!-- $PF_SECTION_END(theme)$ -->
+  </style>
+</resources>

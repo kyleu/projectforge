@@ -9,11 +9,16 @@ import android.content.Intent
 import android.net.Uri
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        // The Go server lives for the process, even when Android recreates the activity.
+        private var serverPort: Int? = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.i("projectforge", "Project Forge is starting")
         val path = getFilesDir().getAbsolutePath()
-        val port = cmd.Cmd.lib(path)
+        val port = serverPort ?: cmd.Cmd.lib(path).also { serverPort = it }
         Log.i("projectforge", "Project Forge has started with path [${path}] on port [${port}]")
         setContentView(R.layout.activity_main)
 
@@ -35,6 +40,8 @@ class MainActivity : AppCompatActivity() {
         settings.javaScriptEnabled = true;
         settings.domStorageEnabled = true;
 
+        // $PF_SECTION_START(webview)$
+        // $PF_SECTION_END(webview)$
         webView.loadUrl("http://localhost:${port}/")
     }
 }

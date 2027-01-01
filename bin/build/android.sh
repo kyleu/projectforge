@@ -10,7 +10,7 @@
 ##
 ## Requires:
 ##   - Go toolchain and gomobile
-##   - Android SDK/NDK, Gradle, and JDK
+##   - Android SDK/NDK, Gradle 7, and JDK 11
 ##   - zip
 ##
 ## Outputs:
@@ -30,8 +30,29 @@ require_cmd() {
 
 require_cmd go "install Go from https://go.dev/dl/"
 require_cmd gomobile "install via 'go install golang.org/x/mobile/cmd/gomobile@latest'"
-require_cmd gradle "install Gradle or use a wrapper"
+require_cmd gradle "install Gradle 7"
 require_cmd zip "install zip from your package manager"
+
+# gomobile runs javac from PATH, while Gradle uses JAVA_HOME for its JVM.
+is_jdk_11() {
+  [[ -n "$1" && -x "$1/bin/javac" && -r "$1/release" ]] && grep -Eq '^JAVA_VERSION="11[."]' "$1/release"
+}
+
+if ! is_jdk_11 "${JAVA_HOME:-}"; then
+  if [[ -x /usr/libexec/java_home ]]; then
+    JAVA_HOME=$(/usr/libexec/java_home -F -v 11 2>/dev/null || true)
+  elif command -v javac >/dev/null 2>&1; then
+    javac_path=$(readlink -f "$(command -v javac)")
+    JAVA_HOME=${javac_path%/bin/javac}
+  fi
+fi
+if ! is_jdk_11 "${JAVA_HOME:-}"; then
+  echo "error: Android builds require JDK 11. Set JAVA_HOME to its installation directory." >&2
+  exit 1
+fi
+export JAVA_HOME
+export PATH="$JAVA_HOME/bin:$PATH"
+echo "Building Android with JDK 11 at $JAVA_HOME"
 
 TGT=$1
 [ "$TGT" ] || TGT="0.0.0"
@@ -55,7 +76,7 @@ mkdir -p ./app/libs
 cp ../mobile_android_arm64/projectforge.aar ./app/libs/
 cp ../mobile_android_arm64/projectforge-sources.jar ./app/libs/
 
-gradle assembleDebug
+gradle -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
 cd app/build/outputs/apk/debug
 zip -r "$dir/../../build/dist/projectforge_${TGT}_android_apk.zip" .
 
