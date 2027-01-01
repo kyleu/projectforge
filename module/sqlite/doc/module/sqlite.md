@@ -220,7 +220,7 @@ This module requires:
 
 ## Build Support
 
-The SQLite module is enabled for darwin, linux (386/amd64/arm/arm64/riscv64), and windows/amd64 builds.
+The SQLite module is enabled for Android (386/amd64/arm/arm64), darwin, linux (386/amd64/arm/arm64/riscv64), and windows/amd64 builds.
 Other targets use a stub that returns "SQLite is not enabled in this build".
 
 ## Source Code

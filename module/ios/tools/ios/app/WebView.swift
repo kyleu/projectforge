@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 
+// $PF_SECTION_START(webview)$
 class FullScreenWKWebView: WKWebView {
     override var safeAreaInsets: UIEdgeInsets {
         return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
@@ -35,3 +36,4 @@ struct WebView: View {
         self.u = url
     }
 }
+// $PF_SECTION_END(webview)$
